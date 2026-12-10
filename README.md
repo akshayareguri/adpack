@@ -1,1 +1,1 @@
-# adpack
+AdPack: IPL ad planner using 0/1 Knapsack DP vs greedy
