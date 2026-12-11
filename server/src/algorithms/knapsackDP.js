@@ -1,42 +1,115 @@
-// 0/1 Knapsack DP: finds the best possible revenue, always.
-export function knapsackDP(ads, budget) {
-  const n = ads.length;
+/**
+ * Validates inputs for 2D 0/1 Knapsack DP.
+ * Budget and campaign costs must be whole numbers because they index the DP table.
+ */
+function validateDPInputs(campaigns, budget) {
+  if (!Array.isArray(campaigns)) {
+    throw new TypeError("campaigns must be an array.");
+  }
 
-  // table[i][w] = best revenue using only the first i ads with w seconds.
-  // Row 0 (no ads) and column 0 (no time) stay 0.
-  const table = Array.from({ length: n + 1 }, () =>
+  if (!Number.isInteger(budget) || budget < 0) {
+    throw new RangeError(
+      "budget must be a non-negative integer for 2D Knapsack DP."
+    );
+  }
+
+  for (let i = 0; i < campaigns.length; i++) {
+    const campaign = campaigns[i];
+    if (!campaign || typeof campaign !== "object") {
+      throw new TypeError(`Campaign at index ${i} must be an object.`);
+    }
+
+    if (!Number.isInteger(campaign.cost) || campaign.cost <= 0) {
+      throw new RangeError(
+        `Campaign at index ${i} must have an integer cost greater than 0.`
+      );
+    }
+
+    if (
+      typeof campaign.revenue !== "number" ||
+      !Number.isFinite(campaign.revenue) ||
+      campaign.revenue < 0
+    ) {
+      throw new RangeError(
+        `Campaign at index ${i} must have a non-negative finite revenue.`
+      );
+    }
+  }
+}
+
+/**
+ * 0/1 Knapsack Dynamic Programming Algorithm
+ *
+ * Uses a 2D DP table where dpTable[i][w] stores the maximum revenue achievable
+ * using only the first i campaigns within a budget of w.
+ *
+ * @param {Array<{ id?: string, name?: string, cost: number, revenue: number }>} campaigns
+ * @param {number} budget
+ * @returns {{
+ *   selectedCampaigns: Array,
+ *   totalCost: number,
+ *   totalRevenue: number,
+ *   unusedBudget: number,
+ *   dpResult: { maxRevenue: number, dpTable: number[][] }
+ * }}
+ */
+export function knapsackDP(campaigns, budget) {
+  validateDPInputs(campaigns, budget);
+
+  const n = campaigns.length;
+
+  // Create (n + 1) x (budget + 1) table filled with 0.
+  // Row 0 (0 campaigns) and column 0 (0 budget) remain 0 as base cases.
+  const dpTable = Array.from({ length: n + 1 }, () =>
     new Array(budget + 1).fill(0)
   );
 
-  // Fill the table row by row, one ad at a time.
+  // Fill the DP table row by row (one campaign at a time)
   for (let i = 1; i <= n; i++) {
-    const { cost, revenue } = ads[i - 1]; // the ad we are adding in this row
-    for (let w = 0; w <= budget; w++) {
-      // Choice 1: skip this ad, so copy the cell above.
-      table[i][w] = table[i - 1][w];
+    const currentCampaign = campaigns[i - 1];
+    const { cost, revenue } = currentCampaign;
 
-      // Choice 2: take it, but only if it fits in w seconds.
+    for (let w = 0; w <= budget; w++) {
+      // Case 1: Skip the current campaign
+      const excludeRevenue = dpTable[i - 1][w];
+
+      // Case 2: Take the current campaign (only if it fits within budget w)
       if (cost <= w) {
-        const take = revenue + table[i - 1][w - cost];
-        if (take > table[i][w]) {
-          table[i][w] = take; // taking it is better, so keep that
-        }
+        const includeRevenue = revenue + dpTable[i - 1][w - cost];
+        dpTable[i][w] = Math.max(excludeRevenue, includeRevenue);
+      } else {
+        dpTable[i][w] = excludeRevenue;
       }
     }
   }
 
-  // Trace back from the bottom-right cell to find WHICH ads were taken.
-  const selected = [];
-  let w = budget;
+  // Reconstruct which campaigns were selected by tracing back from dpTable[n][budget]
+  const selectedCampaigns = [];
+  let remainingBudget = budget;
+
   for (let i = n; i >= 1; i--) {
-    // If the value changed versus the row above, ad i was taken.
-    if (table[i][w] !== table[i - 1][w]) {
-      selected.unshift(ads[i - 1]); // unshift keeps the original order
-      w -= ads[i - 1].cost;         // use up its time and move left
+    // If the value differs from the row above, campaign (i - 1) was included
+    if (dpTable[i][remainingBudget] !== dpTable[i - 1][remainingBudget]) {
+      const chosenCampaign = campaigns[i - 1];
+      selectedCampaigns.unshift(chosenCampaign); // Preserve original campaign order
+      remainingBudget -= chosenCampaign.cost;
     }
   }
 
-  const totalRevenue = table[n][budget];
-  const timeUsed = selected.reduce((sum, ad) => sum + ad.cost, 0);
-  return { selected, totalRevenue, timeUsed };
+  const totalCost = selectedCampaigns.reduce(
+    (sum, campaign) => sum + campaign.cost,
+    0
+  );
+  const totalRevenue = dpTable[n][budget];
+
+  return {
+    selectedCampaigns,
+    totalCost,
+    totalRevenue,
+    unusedBudget: budget - totalCost,
+    dpResult: {
+      maxRevenue: totalRevenue,
+      dpTable,
+    },
+  };
 }
