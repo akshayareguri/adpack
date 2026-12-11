@@ -1,0 +1,82 @@
+[
+  {
+    "id": "ipl-01",
+    "name": "Powerplay Title Spotlight",
+    "slot": "Powerplay (Overs 1-6)",
+    "category": "Broadcast",
+    "cost": 60,
+    "revenue": 126
+  },
+  {
+    "id": "ipl-02",
+    "name": "Death Overs Dugout Takeover",
+    "slot": "Death Overs (Overs 16-20)",
+    "category": "Broadcast",
+    "cost": 50,
+    "revenue": 104
+  },
+  {
+    "id": "ipl-03",
+    "name": "Innings Break Mega Spot",
+    "slot": "Innings Break",
+    "category": "Break",
+    "cost": 50,
+    "revenue": 104
+  },
+  {
+    "id": "ipl-04",
+    "name": "Strategic Timeout Banner",
+    "slot": "Strategic Timeout",
+    "category": "In-Match",
+    "cost": 25,
+    "revenue": 45
+  },
+  {
+    "id": "ipl-05",
+    "name": "Boundary Sixes Replay Tag",
+    "slot": "Live Replay Bug",
+    "category": "Digital",
+    "cost": 22,
+    "revenue": 38
+  },
+  {
+    "id": "ipl-06",
+    "name": "Third Umpire Review Frame",
+    "slot": "DRS Decision",
+    "category": "In-Match",
+    "cost": 18,
+    "revenue": 30
+  },
+  {
+    "id": "ipl-07",
+    "name": "Orange & Purple Cap Bug",
+    "slot": "Middle Overs (Overs 7-15)",
+    "category": "Digital",
+    "cost": 12,
+    "revenue": 19
+  },
+  {
+    "id": "ipl-08",
+    "name": "Pre-Match Toss Presentation",
+    "slot": "Pre-Match Show",
+    "category": "Broadcast",
+    "cost": 15,
+    "revenue": 23
+  },
+  {
+    "id": "ipl-09",
+    "name": "Catch of the Match Lower Third",
+    "slot": "Wicket Highlight",
+    "category": "Digital",
+    "cost": 10,
+    "revenue": 14
+  },
+  {
+    "id": "ipl-10",
+    "name": "Post-Match Trophy Ceremony",
+    "slot": "Post-Match Presentation",
+    "category": "Break",
+    "cost": 35,
+    "revenue": 46
+  }
+]
