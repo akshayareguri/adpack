@@ -12,6 +12,15 @@ Generated automatically by [`server/benchmark/benchmark.js`](../server/benchmark
 - **Timed Repetitions per Algorithm:** 200
 - **Brute Force Verification Limit:** `n <= 15` (exponential `O(2^n)` is never run on larger datasets)
 
+## Benchmark Methodology
+
+1. **Reproducible Synthetic Data:** A deterministic Mulberry32 PRNG generates campaigns with integer costs (`20–140`), efficiency-scaled revenues (`1.25x–2.20x + 0–24`), and constrained budgets set to `55%` of total campaign cost.
+2. **Greedy-Trap & Divergent Datasets:** Includes a hand-crafted 6-campaign trap (`budget = 100`) plus deterministic seed searches (`findDivergentDataset`) for `n = 10, 20, 30` alongside identical inputs for both algorithms.
+3. **Timing Protocol:** Each algorithm runs `25` warmup iterations (for V8 JIT stabilization) followed by `200` timed repetitions measured via Node.js `performance.now()`, reporting `totalElapsedMs / 200`.
+4. **Small-Dataset Verification:** Datasets with `n <= 15` are verified once against `bruteForce()` to confirm `DP === BruteForce` and `totalCost <= budget`. Exponential `O(2^n)` Brute Force is skipped on larger datasets.
+5. **500-Trial Loss Rate & Budget-Scaling Sweeps:** Evaluates `500` random seeds (`1..500`) for `n = 10, 20, 30` to measure overall Greedy loss frequency, and fixes `n = 30` across budgets `100, 500, 1000, 2000, 5000, 10000, 20000` to isolate `O(n * B)` scaling.
+6. **Deterministic DP Memory Reporting:** Reports exact `(n + 1) x (B + 1)` DP table dimensions and estimated numeric slot footprint (`cells * 8` bytes) instead of GC-sensitive `heapUsed` deltas.
+
 ## Summary Comparison Table
 
 | Dataset | Campaigns | Budget | Greedy Revenue | DP Revenue | Revenue Diff | Improvement | Greedy Avg (ms) | DP Avg (ms) | DP Table Memory (Cells / Est. KB) | Brute Force Check |
