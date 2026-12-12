@@ -349,6 +349,27 @@ function buildMarkdownReport(results, metadata, scaling, rates) {
       `\`n <= ${MAX_BRUTE_FORCE_VERIFY_SIZE}\` (exponential \`O(2^n)\` is never run on larger datasets)`
   );
   lines.push("");
+  lines.push("## Benchmark Methodology");
+  lines.push("");
+  lines.push(
+    "1. **Reproducible Synthetic Data:** A deterministic Mulberry32 PRNG generates campaigns with integer costs (`20–140`), efficiency-scaled revenues (`1.25x–2.20x + 0–24`), and constrained budgets set to `55%` of total campaign cost."
+  );
+  lines.push(
+    "2. **Greedy-Trap & Divergent Datasets:** Includes a hand-crafted 6-campaign trap (`budget = 100`) plus deterministic seed searches (`findDivergentDataset`) for `n = 10, 20, 30` alongside identical inputs for both algorithms."
+  );
+  lines.push(
+    `3. **Timing Protocol:** Each algorithm runs \`${WARMUP_RUNS}\` warmup iterations (for V8 JIT stabilization) followed by \`${TIMED_REPETITIONS}\` timed repetitions measured via Node.js \`performance.now()\`, reporting \`totalElapsedMs / ${TIMED_REPETITIONS}\`.`
+  );
+  lines.push(
+    `4. **Small-Dataset Verification:** Datasets with \`n <= ${MAX_BRUTE_FORCE_VERIFY_SIZE}\` are verified once against \`bruteForce()\` to confirm \`DP === BruteForce\` and \`totalCost <= budget\`. Exponential \`O(2^n)\` Brute Force is skipped on larger datasets.`
+  );
+  lines.push(
+    `5. **500-Trial Loss Rate & Budget-Scaling Sweeps:** Evaluates \`${RATE_TRIALS}\` random seeds (\`1..${RATE_TRIALS}\`) for \`n = 10, 20, 30\` to measure overall Greedy loss frequency, and fixes \`n = ${SCALING_CAMPAIGN_COUNT}\` across budgets \`${SCALING_BUDGETS.join(", ")}\` to isolate \`O(n * B)\` scaling.`
+  );
+  lines.push(
+    "6. **Deterministic DP Memory Reporting:** Reports exact `(n + 1) x (B + 1)` DP table dimensions and estimated numeric slot footprint (`cells * 8` bytes) instead of GC-sensitive `heapUsed` deltas."
+  );
+  lines.push("");
   lines.push("## Summary Comparison Table");
   lines.push("");
   lines.push(
