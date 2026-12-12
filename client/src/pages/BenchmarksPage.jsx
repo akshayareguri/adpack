@@ -60,6 +60,9 @@ export default function BenchmarksPage() {
 
   const revenueChartData = results.map((row) => ({
     name: row.name.replace(/Campaigns?/gi, "Ads"),
+    shortName: row.seed
+      ? `Synthetic ${row.campaignCount}`
+      : `Greedy-Trap (${row.campaignCount})`,
     greedyRevenue: row.greedyRevenue,
     dpRevenue: row.dpRevenue,
     revenueDifference: row.revenueDifference,
@@ -118,7 +121,7 @@ export default function BenchmarksPage() {
 
       {/* Charts: Ad Count vs Execution Time & Revenue Gap */}
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="mb-4 flex items-center gap-2">
             <Clock className="h-4 w-4 text-blue-600" />
             <h3 className="text-sm font-semibold text-slate-900">
@@ -171,7 +174,7 @@ export default function BenchmarksPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="mb-4 flex items-center gap-2">
             <TrendingUp className="h-4 w-4 text-red-600" />
             <h3 className="text-sm font-semibold text-slate-900">
@@ -182,19 +185,19 @@ export default function BenchmarksPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={revenueChartData}
-                margin={{ top: 10, right: 20, left: 4, bottom: 8 }}
+                margin={{ top: 10, right: 20, left: 8, bottom: 8 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                 <XAxis
-                  dataKey="name"
+                  dataKey="shortName"
                   tick={{ fill: "#334155", fontSize: 11 }}
                   interval={0}
-                  angle={-8}
-                  textAnchor="end"
-                  height={48}
                 />
                 <YAxis tick={{ fill: "#475569", fontSize: 12 }} unit="L" />
                 <Tooltip
+                  labelFormatter={(_label, payload) =>
+                    payload?.[0]?.payload?.name ?? _label
+                  }
                   formatter={(val) => [`₹${val}L`]}
                   contentStyle={{
                     borderRadius: "0.75rem",

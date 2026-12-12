@@ -94,6 +94,11 @@ export default function OptimizerPage() {
     executeOptimize(budget, algorithm);
   }, [campaigns, algorithm, budget, executeOptimize]);
 
+  const handleSelectAlgorithm = (nextAlgo) => {
+    setAlgorithm(nextAlgo);
+    executeOptimize(budgetInput, nextAlgo);
+  };
+
   const handleSubmit = (event) => {
     event.preventDefault();
     executeOptimize(budgetInput, algorithm);
@@ -120,6 +125,7 @@ export default function OptimizerPage() {
       {/* Configuration panel */}
       <form
         onSubmit={handleSubmit}
+        noValidate
         className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
       >
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-end">
@@ -152,7 +158,7 @@ export default function OptimizerPage() {
             <div className="mt-2 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
-                onClick={() => setAlgorithm("dp")}
+                onClick={() => handleSelectAlgorithm("dp")}
                 className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors ${
                   algorithm === "dp"
                     ? "border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600"
@@ -164,7 +170,7 @@ export default function OptimizerPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setAlgorithm("greedy")}
+                onClick={() => handleSelectAlgorithm("greedy")}
                 className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors ${
                   algorithm === "greedy"
                     ? "border-red-600 bg-red-50 text-red-700 ring-1 ring-red-600"

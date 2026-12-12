@@ -159,6 +159,7 @@ export default function ComparisonPage() {
       {/* Break length bar */}
       <form
         onSubmit={handleSubmit}
+        noValidate
         className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-end sm:justify-between"
       >
         <div className="w-full sm:max-w-xs">

@@ -197,6 +197,22 @@ describe("AdPack Backend API", () => {
       assert.equal(body.budgetUtilization, 100);
     });
 
+    test("normalizes floating-point revenue precision artifacts", async () => {
+      const { response, body } = await jsonPost("/api/optimize", {
+        budget: 10,
+        algorithm: "dp",
+        campaigns: [
+          { id: "d1", name: "Decimal A", cost: 4, revenue: 10.1 },
+          { id: "d2", name: "Decimal B", cost: 6, revenue: 20.2 },
+        ],
+      });
+
+      assert.equal(response.status, 200);
+      assert.equal(body.totalCost, 10);
+      assert.equal(body.totalRevenue, 30.3);
+      assert.equal(body.unusedBudget, 0);
+    });
+
     test("handles empty campaigns and zero budget cleanly", async () => {
       const emptyRes = await jsonPost("/api/optimize", {
         budget: 50,

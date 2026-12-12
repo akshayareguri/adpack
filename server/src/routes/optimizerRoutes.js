@@ -136,13 +136,17 @@ function calculateBudgetUtilization(totalCost, budget) {
   return roundToTwo((totalCost / budget) * 100);
 }
 
+function normalizeFloat(value) {
+  return Number(value.toPrecision(12));
+}
+
 function formatAlgorithmResult(result, budget) {
   return {
     selectedCampaigns: result.selectedCampaigns,
     selectedCount: result.selectedCampaigns.length,
-    totalCost: result.totalCost,
-    totalRevenue: result.totalRevenue,
-    unusedBudget: result.unusedBudget,
+    totalCost: normalizeFloat(result.totalCost),
+    totalRevenue: normalizeFloat(result.totalRevenue),
+    unusedBudget: normalizeFloat(result.unusedBudget),
     budgetUtilization: calculateBudgetUtilization(result.totalCost, budget),
   };
 }

@@ -154,6 +154,7 @@ export default function DashboardPage({ onNavigate }) {
           {/* Break length quick adjuster */}
           <form
             onSubmit={handleApplyBudget}
+            noValidate
             className="w-full rounded-xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur-xs lg:w-80 shrink-0"
           >
             <label
