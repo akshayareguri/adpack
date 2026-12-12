@@ -4,8 +4,8 @@ Generated automatically by [`server/benchmark/benchmark.js`](../server/benchmark
 
 ## Run Configuration
 
-- **Executed At:** 2026-12-11T14:29:41.302Z
-- **Node.js Version:** v24.19.0
+- **Executed At:** 2026-12-12T02:52:19.796Z
+- **Node.js Version:** v24.20.0
 - **Platform:** win32 (x64)
 - **PRNG Seed:** `20261211` (Mulberry32, reproducible)
 - **Warmup Runs per Algorithm:** 25
@@ -16,10 +16,10 @@ Generated automatically by [`server/benchmark/benchmark.js`](../server/benchmark
 
 | Dataset | Campaigns | Budget | Greedy Revenue | DP Revenue | Revenue Diff | Improvement | Greedy Avg (ms) | DP Avg (ms) | DP Table Memory (Cells / Est. KB) | Brute Force Check |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| Greedy-Trap IPL Dataset (Deliberate) | 6 | 100 | 158 | 190 | +32 | 20.25% | 0.0076 | 0.0197 | 707 cells (~5.52 KB) | Verified (DP == BF = 190) |
-| Synthetic 10 Campaigns | 10 | 515 | 938 | 1063 | +125 | 13.33% | 0.0036 | 0.0605 | 5,676 cells (~44.34 KB) | Verified (DP == BF = 1063) |
-| Synthetic 20 Campaigns | 20 | 824 | 1789 | 1789 | +0 | 0.00% | 0.0032 | 0.1503 | 17,325 cells (~135.35 KB) | Skipped (n=20 > 15; avoids O(2^n)) |
-| Synthetic 30 Campaigns | 30 | 1459 | 3111 | 3164 | +53 | 1.70% | 0.0047 | 0.3668 | 45,260 cells (~353.59 KB) | Skipped (n=30 > 15; avoids O(2^n)) |
+| Greedy-Trap IPL Dataset (Deliberate) | 6 | 100 | 158 | 190 | +32 | 20.25% | 0.0106 | 0.0300 | 707 cells (~5.52 KB) | Verified (DP == BF = 190) |
+| Synthetic 10 Campaigns | 10 | 492 | 1015 | 1061 | +46 | 4.53% | 0.0033 | 0.0356 | 5,423 cells (~42.37 KB) | Verified (DP == BF = 1061) |
+| Synthetic 20 Campaigns | 20 | 876 | 1837 | 1872 | +35 | 1.91% | 0.0023 | 0.1340 | 18,417 cells (~143.88 KB) | Skipped (n=20 > 15; avoids O(2^n)) |
+| Synthetic 30 Campaigns | 30 | 1237 | 2685 | 2720 | +35 | 1.30% | 0.0043 | 0.2540 | 38,378 cells (~299.83 KB) | Skipped (n=30 > 15; avoids O(2^n)) |
 
 ## Dataset Details
 
@@ -31,25 +31,51 @@ Generated automatically by [`server/benchmark/benchmark.js`](../server/benchmark
 - **Correctness Check:** Verified (DP == BF = 190)
 
 ### Synthetic 10 Campaigns
-- **Notes:** Seeded random dataset (10 campaigns, budget set to 55% of total cost).
-- **Greedy Selection:** 6 campaigns, cost `442/515`, revenue `938`
-- **DP Selection:** 6 campaigns, cost `512/515`, revenue `1063`
-- **DP Table Dimensions:** `11 x 516` = `5,676` cells (~44.34 KB numeric array footprint)
-- **Correctness Check:** Verified (DP == BF = 1063)
+- **Notes:** Seeded random dataset (10 campaigns, budget set to 55% of total cost). Seed 101001, the first seed where DP beats Greedy (found after 1 attempts).
+- **Greedy Selection:** 5 campaigns, cost `463/492`, revenue `1015`
+- **DP Selection:** 5 campaigns, cost `492/492`, revenue `1061`
+- **DP Table Dimensions:** `11 x 493` = `5,423` cells (~42.37 KB numeric array footprint)
+- **Correctness Check:** Verified (DP == BF = 1061)
 
 ### Synthetic 20 Campaigns
-- **Notes:** Seeded random dataset (20 campaigns, budget set to 55% of total cost).
-- **Greedy Selection:** 12 campaigns, cost `817/824`, revenue `1789`
-- **DP Selection:** 12 campaigns, cost `817/824`, revenue `1789`
-- **DP Table Dimensions:** `21 x 825` = `17,325` cells (~135.35 KB numeric array footprint)
+- **Notes:** Seeded random dataset (20 campaigns, budget set to 55% of total cost). Seed 201001, the first seed where DP beats Greedy (found after 1 attempts).
+- **Greedy Selection:** 13 campaigns, cost `851/876`, revenue `1837`
+- **DP Selection:** 12 campaigns, cost `873/876`, revenue `1872`
+- **DP Table Dimensions:** `21 x 877` = `18,417` cells (~143.88 KB numeric array footprint)
 - **Correctness Check:** Skipped (n=20 > 15; avoids O(2^n))
 
 ### Synthetic 30 Campaigns
-- **Notes:** Seeded random dataset (30 campaigns, budget set to 55% of total cost).
-- **Greedy Selection:** 18 campaigns, cost `1424/1459`, revenue `3111`
-- **DP Selection:** 17 campaigns, cost `1459/1459`, revenue `3164`
-- **DP Table Dimensions:** `31 x 1460` = `45,260` cells (~353.59 KB numeric array footprint)
+- **Notes:** Seeded random dataset (30 campaigns, budget set to 55% of total cost). Seed 301001, the first seed where DP beats Greedy (found after 1 attempts).
+- **Greedy Selection:** 19 campaigns, cost `1218/1237`, revenue `2685`
+- **DP Selection:** 18 campaigns, cost `1237/1237`, revenue `2720`
+- **DP Table Dimensions:** `31 x 1238` = `38,378` cells (~299.83 KB numeric array footprint)
 - **Correctness Check:** Skipped (n=30 > 15; avoids O(2^n))
+
+## How Often Greedy Loses (all random datasets, not only the ones above)
+
+Each row uses 500 random datasets (seeds 1 to 500). Use these averages, not the single cases above, when quoting an overall improvement.
+
+| Campaigns | Greedy loses | Avg DP gain (all datasets) | Max DP gain |
+| :---: | :---: | :---: | :---: |
+| 10 | 69.60% | 2.90% | 21.07% |
+| 20 | 76.00% | 1.26% | 7.00% |
+| 30 | 80.60% | 0.85% | 4.97% |
+
+## DP Runtime as the Budget Grows (campaigns fixed)
+
+Same 30 campaigns every row. Only the budget changes, so the change in DP time is caused by the budget alone.
+
+| Budget | DP Table Cells | Greedy Avg (ms) | DP Avg (ms) |
+| :---: | :---: | :---: | :---: |
+| 100 | 3,131 | 0.0076 | 0.0233 |
+| 500 | 15,531 | 0.0046 | 0.1021 |
+| 1000 | 31,031 | 0.0048 | 0.2076 |
+| 2000 | 62,031 | 0.0055 | 0.7569 |
+| 5000 | 155,031 | 0.0096 | 1.0414 |
+| 10000 | 310,031 | 0.0039 | 2.4022 |
+| 20000 | 620,031 | 0.0112 | 6.3009 |
+
+DP time rises roughly in step with the budget (O(n * B)), while Greedy stays flat because it only depends on n.
 
 ## Key Trade-Offs Observed
 
@@ -58,8 +84,8 @@ Generated automatically by [`server/benchmark/benchmark.js`](../server/benchmark
 - On **Greedy-Trap IPL Dataset (Deliberate)**, Greedy achieved `158` while DP achieved `190` (+32, a **20.25%** gain) because Greedy's highest-ratio pick left budget that could not accommodate better paired combinations.
 
 ### 2. Execution Time (Measured Runtime)
-- **Greedy** stayed very fast across all sizes: `0.0036 ms` at 10 campaigns and `0.0047 ms` at 30 campaigns.
-- **DP** took `0.0605 ms` at 10 campaigns (budget `515`) and `0.3668 ms` at 30 campaigns (budget `1459`). DP is an **exact** algorithm, not a faster one—it trades extra CPU work and memory to inspect every `(campaign, budget)` subproblem.
+- **Greedy** stayed very fast across all sizes: `0.0033 ms` at 10 campaigns and `0.0043 ms` at 30 campaigns.
+- **DP** took `0.0356 ms` at 10 campaigns (budget `492`) and `0.2540 ms` at 30 campaigns (budget `1237`). DP is an **exact** algorithm, not a faster one—it trades extra CPU work and memory to inspect every `(campaign, budget)` subproblem.
 
 ### 3. Time & Space Complexity
 - **Greedy:** `O(n log n)` time, `O(n)` space — runtime depends only on the number of campaigns `n`, completely independent of budget size `B`.

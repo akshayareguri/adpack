@@ -182,7 +182,7 @@ function computeDpTableFootprint(dpTable) {
  * Runs Greedy, 0/1 Knapsack DP, and (for small datasets only) Brute Force verification.
  */
 function benchmarkDataset(dataset) {
-  const { name, description, campaigns, budget } = dataset;
+  const { name, description, campaigns, budget, seed } = dataset;
 
   const greedyRun = measureAverageRuntimeMs(greedy, campaigns, budget);
   const dpRun = measureAverageRuntimeMs(knapsackDP, campaigns, budget);
@@ -215,6 +215,7 @@ function benchmarkDataset(dataset) {
   return {
     name,
     description,
+    seed: seed ?? null,
     campaignCount: campaigns.length,
     budget,
     greedyRevenue,
@@ -232,6 +233,89 @@ function benchmarkDataset(dataset) {
   };
 }
 
+
+const DIVERGENCE_SEED_BASE = 1000;
+const MAX_SEED_ATTEMPTS = 5000;
+const RATE_TRIALS = 500;
+const RATE_SIZES = [10, 20, 30];
+
+/**
+ * Sir's brief needs cases where Greedy and DP really differ. This tries seeds
+ * one by one and keeps the first dataset where DP earns more than Greedy.
+ * The seed is stored so the case can be repeated exactly.
+ */
+function findDivergentDataset(count) {
+  for (let attempt = 1; attempt <= MAX_SEED_ATTEMPTS; attempt++) {
+    const seed = DIVERGENCE_SEED_BASE + count * 10000 + attempt;
+    const dataset = generateSyntheticDataset(count, createSeededRandom(seed));
+    const g = greedy(dataset.campaigns, dataset.budget).totalRevenue;
+    const d = knapsackDP(dataset.campaigns, dataset.budget).totalRevenue;
+    if (d > g) {
+      return {
+        ...dataset,
+        seed,
+        description: `Seeded random dataset (${count} campaigns, budget set to 55% of total cost). Seed ${seed}, the first seed where DP beats Greedy (found after ${attempt} attempts).`,
+      };
+    }
+  }
+  throw new Error(`No divergent dataset found for n=${count}`);
+}
+
+/**
+ * Counts how often Greedy loses over many random datasets, so the reported
+ * gain is not based only on hand-picked lucky cases.
+ */
+function measureDivergenceRates() {
+  return RATE_SIZES.map((n) => {
+    let losses = 0;
+    let gainSum = 0;
+    let maxGain = 0;
+    for (let seed = 1; seed <= RATE_TRIALS; seed++) {
+      const { campaigns, budget } = generateSyntheticDataset(
+        n,
+        createSeededRandom(seed)
+      );
+      const g = greedy(campaigns, budget).totalRevenue;
+      const d = knapsackDP(campaigns, budget).totalRevenue;
+      const gain = g > 0 ? ((d - g) / g) * 100 : 0;
+      if (d > g) losses++;
+      gainSum += gain;
+      maxGain = Math.max(maxGain, gain);
+    }
+    return {
+      campaignCount: n,
+      trials: RATE_TRIALS,
+      greedyLossPercent: (losses / RATE_TRIALS) * 100,
+      avgGainAllPercent: gainSum / RATE_TRIALS,
+      maxGainPercent: maxGain,
+    };
+  });
+}
+
+const SCALING_CAMPAIGN_COUNT = 30;
+const SCALING_BUDGETS = [100, 500, 1000, 2000, 5000, 10000, 20000];
+
+/**
+ * Keeps the campaigns fixed and only grows the budget, so any change in DP
+ * runtime is caused by the budget alone (DP is O(n * B)).
+ */
+function runBudgetScaling() {
+  const base = generateSyntheticDataset(
+    SCALING_CAMPAIGN_COUNT,
+    createSeededRandom(RANDOM_SEED)
+  );
+  return SCALING_BUDGETS.map((budget) => {
+    const greedyRun = measureAverageRuntimeMs(greedy, base.campaigns, budget);
+    const dpRun = measureAverageRuntimeMs(knapsackDP, base.campaigns, budget);
+    return {
+      budget,
+      cells: (SCALING_CAMPAIGN_COUNT + 1) * (budget + 1),
+      greedyAvgMs: greedyRun.averageMs,
+      dpAvgMs: dpRun.averageMs,
+    };
+  });
+}
+
 function formatMs(value) {
   return value.toFixed(4);
 }
@@ -243,7 +327,7 @@ function formatPct(value) {
 /**
  * Builds the markdown report saved to docs/benchmark-results.md from measured results.
  */
-function buildMarkdownReport(results, metadata) {
+function buildMarkdownReport(results, metadata, scaling, rates) {
   const lines = [];
 
   lines.push("# AdPack Benchmark Results: Greedy vs. 0/1 Knapsack DP");
@@ -303,6 +387,40 @@ function buildMarkdownReport(results, metadata) {
   const trap = results[0];
   const syn10 = results.find((r) => r.campaignCount === 10);
   const syn30 = results.find((r) => r.campaignCount === 30);
+
+  lines.push("## How Often Greedy Loses (all random datasets, not only the ones above)");
+  lines.push("");
+  lines.push(
+    `Each row uses ${RATE_TRIALS} random datasets (seeds 1 to ${RATE_TRIALS}). Use these averages, not the single cases above, when quoting an overall improvement.`
+  );
+  lines.push("");
+  lines.push("| Campaigns | Greedy loses | Avg DP gain (all datasets) | Max DP gain |");
+  lines.push("| :---: | :---: | :---: | :---: |");
+  for (const r of rates) {
+    lines.push(
+      `| ${r.campaignCount} | ${formatPct(r.greedyLossPercent)} | ${formatPct(r.avgGainAllPercent)} | ${formatPct(r.maxGainPercent)} |`
+    );
+  }
+  lines.push("");
+
+  lines.push("## DP Runtime as the Budget Grows (campaigns fixed)");
+  lines.push("");
+  lines.push(
+    `Same ${SCALING_CAMPAIGN_COUNT} campaigns every row. Only the budget changes, so the change in DP time is caused by the budget alone.`
+  );
+  lines.push("");
+  lines.push("| Budget | DP Table Cells | Greedy Avg (ms) | DP Avg (ms) |");
+  lines.push("| :---: | :---: | :---: | :---: |");
+  for (const row of scaling) {
+    lines.push(
+      `| ${row.budget} | ${row.cells.toLocaleString("en-US")} | ${formatMs(row.greedyAvgMs)} | ${formatMs(row.dpAvgMs)} |`
+    );
+  }
+  lines.push("");
+  lines.push(
+    "DP time rises roughly in step with the budget (O(n * B)), while Greedy stays flat because it only depends on n."
+  );
+  lines.push("");
 
   lines.push("## Key Trade-Offs Observed");
   lines.push("");
@@ -368,16 +486,16 @@ function printConsoleSummary(results) {
 }
 
 async function main() {
-  const rand = createSeededRandom(RANDOM_SEED);
-
   const datasets = [
     createGreedyTrapDataset(),
-    generateSyntheticDataset(10, rand),
-    generateSyntheticDataset(20, rand),
-    generateSyntheticDataset(30, rand),
+    findDivergentDataset(10),
+    findDivergentDataset(20),
+    findDivergentDataset(30),
   ];
 
   const results = datasets.map(benchmarkDataset);
+  const scaling = runBudgetScaling();
+  const rates = measureDivergenceRates();
 
   const metadata = {
     executedAt: new Date().toISOString(),
@@ -390,6 +508,15 @@ async function main() {
   };
 
   printConsoleSummary(results);
+  console.log("DP runtime as the budget grows (30 campaigns fixed):");
+  console.table(
+    scaling.map((r) => ({
+      Budget: r.budget,
+      Cells: r.cells,
+      "Greedy (ms)": formatMs(r.greedyAvgMs),
+      "DP (ms)": formatMs(r.dpAvgMs),
+    }))
+  );
 
   const currentFilePath = fileURLToPath(import.meta.url);
   const currentDir = path.dirname(currentFilePath);
@@ -397,10 +524,19 @@ async function main() {
   const outputPath = path.join(docsDir, "benchmark-results.md");
 
   await mkdir(docsDir, { recursive: true });
-  const markdownReport = buildMarkdownReport(results, metadata);
+  const markdownReport = buildMarkdownReport(results, metadata, scaling, rates);
   await writeFile(outputPath, markdownReport, "utf8");
 
-  console.log(`Saved benchmark report to: ${outputPath}\n`);
+  // JSON copy of the same measurements, for the website's Benchmark page.
+  const jsonPath = path.join(docsDir, "benchmark-results.json");
+  await writeFile(
+    jsonPath,
+    JSON.stringify({ metadata, results, divergenceRates: rates, budgetScaling: scaling }, null, 2),
+    "utf8"
+  );
+
+  console.log(`Saved benchmark report to: ${outputPath}`);
+  console.log(`Saved benchmark JSON to: ${jsonPath}\n`);
 }
 
 main().catch((err) => {
