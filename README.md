@@ -415,10 +415,9 @@ All screenshots below were captured directly from the live running AdPack applic
 ## 16. Deployment URL
 
 - Frontend (Vercel): https://adpack-zeta.vercel.app
-- Backend API (Render): https://adpack-pihu.onrender.com
-Note:"The backend runs on Render's free plan, so the first request after a period of inactivity can take 30 to 60 seconds."
+- Backend API (Render): https://adpack-pihu.onrender.com (health check: https://adpack-pihu.onrender.com/api/health)
 
-
+Note: The backend runs on Render's free plan, so the first request after a period of inactivity can take 30 to 60 seconds.
 
 
 
