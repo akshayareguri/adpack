@@ -414,14 +414,13 @@ All screenshots below were captured directly from the live running AdPack applic
 
 ## 16. Deployment URL
 
-Not deployed yet. The application currently runs locally with the Express API on `http://localhost:5000` and the Vite React client on `http://localhost:5173`.
+- Frontend (Vercel): https://adpack-zeta.vercel.app
+- Backend API (Render): https://adpack-pihu.onrender.com
+Note:"The backend runs on Render's free plan, so the first request after a period of inactivity can take 30 to 60 seconds."
 
----
 
-## 17. Team Contributions
 
-Based on the repository's Git commit history:
 
-- **Akshaya Reguri:** Initialized the `server/` workspace, implemented initial `greedy` and `knapsackDP` algorithms and tests, expanded the benchmark suite (`findDivergentDataset`, 500-trial loss rate & budget scaling, JSON output), built the React + Vite + Tailwind + Recharts frontend (`client/`), and added setup documentation.
-- **Challa Mukesh Reddy:** Implemented and refined the core algorithm suite (`greedy.js`, `knapsackDP.js`, `bruteForce.js`), implemented the reproducible benchmarking runner (`server/benchmark/benchmark.js`) and `docs/benchmark-results.md`, and managed algorithm PR merges.
-- **pravallikareddy44:** Built the Express API (`app.js`, `campaignRoutes.js`, `optimizerRoutes.js`, `iplAds.json`) for campaign retrieval, optimization, and comparison, and completed end-to-end integration and API testing (`api.test.js`, `comparison.test.js`).
+
+
+
