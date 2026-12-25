@@ -47,7 +47,7 @@ describe("greedy algorithm", () => {
     assert.equal(result.totalCost, 8);
   });
 
-  test("does not mutate input campaigns array", () => {
+  test("does not mutate input parcels array", () => {
     const ads = [
       { name: "Low", cost: 4, revenue: 4 },
       { name: "High", cost: 2, revenue: 6 },

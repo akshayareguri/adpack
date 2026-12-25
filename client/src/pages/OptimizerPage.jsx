@@ -251,30 +251,30 @@ export default function OptimizerPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               title={LABELS.fields.revenue}
-              value={`₹${result.totalRevenue}L`}
-              subtitle="Total generated revenue"
+              value={`₹${result.totalRevenue}`}
+              subtitle="Total delivery fee"
               icon={IndianRupee}
               accent={result.algorithm === "dp" ? "blue" : "red"}
               highlight
             />
             <StatCard
               title={LABELS.fields.totalCost}
-              value={`${result.totalCost} sec`}
-              subtitle={`Out of ${result.budget} sec available`}
+              value={`${result.totalCost} kg`}
+              subtitle={`Out of ${result.budget} kg limit`}
               icon={Clock}
               accent="slate"
             />
             <StatCard
               title={LABELS.fields.unusedBudget}
-              value={`${result.unusedBudget} sec`}
-              subtitle="Remaining airtime"
+              value={`${result.unusedBudget} kg`}
+              subtitle="Remaining capacity"
               icon={Hourglass}
               accent="amber"
             />
             <StatCard
               title={LABELS.fields.budgetUtilization}
               value={`${result.budgetUtilization}%`}
-              subtitle={`${result.selectedCount} ${LABELS.entities.plural} scheduled`}
+              subtitle={`${result.selectedCount} ${LABELS.entities.plural} loaded`}
               icon={Percent}
               accent="emerald"
             />

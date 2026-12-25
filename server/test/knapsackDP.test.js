@@ -62,7 +62,7 @@ describe("knapsackDP algorithm", () => {
     assert.deepEqual(result.dpResult.dpTable[2], [0, 0, 5, 7, 7]);
   });
 
-  test("rejects non-integer budget and non-integer campaign cost", () => {
+  test("rejects non-integer weight limit and non-integer parcel weight", () => {
     const validAds = [{ name: "X", cost: 2, revenue: 5 }];
     assert.throws(() => knapsackDP(validAds, 4.5), RangeError);
 

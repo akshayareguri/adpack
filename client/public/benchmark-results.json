@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "executedAt": "2026-12-12T02:52:19.796Z",
+    "executedAt": "2026-12-25T04:25:25.964Z",
     "nodeVersion": "v24.20.0",
     "platform": "win32",
     "arch": "x64",
@@ -10,8 +10,8 @@
   },
   "results": [
     {
-      "name": "Greedy-Trap IPL Dataset (Deliberate)",
-      "description": "Hand-crafted 6-campaign dataset where Greedy's highest-ratio pick blocks the optimal 100-unit pair.",
+      "name": "Greedy-Trap Parcel Dataset (Deliberate)",
+      "description": "Hand-crafted 6-parcel dataset where Greedy's highest-ratio pick blocks the optimal 100 kg pair.",
       "seed": null,
       "campaignCount": 6,
       "budget": 100,
@@ -23,8 +23,8 @@
       "dpSelectedCount": 2,
       "revenueDifference": 32,
       "improvementPercent": 20.253164556962027,
-      "greedyAvgMs": 0.010628999999999991,
-      "dpAvgMs": 0.029963499999999962,
+      "greedyAvgMs": 0.015346500000000063,
+      "dpAvgMs": 0.051352499999999995,
       "dpFootprint": {
         "rows": 7,
         "cols": 101,
@@ -34,8 +34,8 @@
       "bruteForceStatus": "Verified (DP == BF = 190)"
     },
     {
-      "name": "Synthetic 10 Campaigns",
-      "description": "Seeded random dataset (10 campaigns, budget set to 55% of total cost). Seed 101001, the first seed where DP beats Greedy (found after 1 attempts).",
+      "name": "Synthetic 10 Parcels",
+      "description": "Seeded random dataset (10 parcels, van weight limit set to 55% of total weight). Seed 101001, the first seed where DP beats Greedy (found after 1 attempts).",
       "seed": 101001,
       "campaignCount": 10,
       "budget": 492,
@@ -47,8 +47,8 @@
       "dpSelectedCount": 5,
       "revenueDifference": 46,
       "improvementPercent": 4.532019704433497,
-      "greedyAvgMs": 0.0032944999999999424,
-      "dpAvgMs": 0.0355565,
+      "greedyAvgMs": 0.0060444999999999995,
+      "dpAvgMs": 0.046712500000000004,
       "dpFootprint": {
         "rows": 11,
         "cols": 493,
@@ -58,8 +58,8 @@
       "bruteForceStatus": "Verified (DP == BF = 1061)"
     },
     {
-      "name": "Synthetic 20 Campaigns",
-      "description": "Seeded random dataset (20 campaigns, budget set to 55% of total cost). Seed 201001, the first seed where DP beats Greedy (found after 1 attempts).",
+      "name": "Synthetic 20 Parcels",
+      "description": "Seeded random dataset (20 parcels, van weight limit set to 55% of total weight). Seed 201001, the first seed where DP beats Greedy (found after 1 attempts).",
       "seed": 201001,
       "campaignCount": 20,
       "budget": 876,
@@ -71,8 +71,8 @@
       "dpSelectedCount": 12,
       "revenueDifference": 35,
       "improvementPercent": 1.905280348394121,
-      "greedyAvgMs": 0.0022740000000000295,
-      "dpAvgMs": 0.1340005,
+      "greedyAvgMs": 0.0025274999999999894,
+      "dpAvgMs": 0.09391699999999993,
       "dpFootprint": {
         "rows": 21,
         "cols": 877,
@@ -82,8 +82,8 @@
       "bruteForceStatus": "Skipped (n=20 > 15; avoids O(2^n))"
     },
     {
-      "name": "Synthetic 30 Campaigns",
-      "description": "Seeded random dataset (30 campaigns, budget set to 55% of total cost). Seed 301001, the first seed where DP beats Greedy (found after 1 attempts).",
+      "name": "Synthetic 30 Parcels",
+      "description": "Seeded random dataset (30 parcels, van weight limit set to 55% of total weight). Seed 301001, the first seed where DP beats Greedy (found after 1 attempts).",
       "seed": 301001,
       "campaignCount": 30,
       "budget": 1237,
@@ -95,8 +95,8 @@
       "dpSelectedCount": 18,
       "revenueDifference": 35,
       "improvementPercent": 1.303538175046555,
-      "greedyAvgMs": 0.0043079999999999785,
-      "dpAvgMs": 0.2539775,
+      "greedyAvgMs": 0.002907999999999902,
+      "dpAvgMs": 0.20390600000000006,
       "dpFootprint": {
         "rows": 31,
         "cols": 1238,
@@ -133,44 +133,44 @@
     {
       "budget": 100,
       "cells": 3131,
-      "greedyAvgMs": 0.007643500000000074,
-      "dpAvgMs": 0.02333449999999999
+      "greedyAvgMs": 0.002607500000000016,
+      "dpAvgMs": 0.018519500000000022
     },
     {
       "budget": 500,
       "cells": 15531,
-      "greedyAvgMs": 0.004623500000000007,
-      "dpAvgMs": 0.10210300000000004
+      "greedyAvgMs": 0.002310499999999962,
+      "dpAvgMs": 0.07566900000000004
     },
     {
       "budget": 1000,
       "cells": 31031,
-      "greedyAvgMs": 0.004773500000000013,
-      "dpAvgMs": 0.2076025
+      "greedyAvgMs": 0.0031364999999999553,
+      "dpAvgMs": 0.15866749999999996
     },
     {
       "budget": 2000,
       "cells": 62031,
-      "greedyAvgMs": 0.005508499999999969,
-      "dpAvgMs": 0.7568959999999998
+      "greedyAvgMs": 0.004148999999999887,
+      "dpAvgMs": 0.32814699999999986
     },
     {
       "budget": 5000,
       "cells": 155031,
-      "greedyAvgMs": 0.009646999999999935,
-      "dpAvgMs": 1.0414255
+      "greedyAvgMs": 0.0029525000000001,
+      "dpAvgMs": 0.7866464999999999
     },
     {
       "budget": 10000,
       "cells": 310031,
-      "greedyAvgMs": 0.003895499999999856,
-      "dpAvgMs": 2.4022
+      "greedyAvgMs": 0.0023815000000001873,
+      "dpAvgMs": 1.5841415
     },
     {
       "budget": 20000,
       "cells": 620031,
-      "greedyAvgMs": 0.011246500000000879,
-      "dpAvgMs": 6.300859
+      "greedyAvgMs": 0.0076684999999997675,
+      "dpAvgMs": 5.049468500000001
     }
   ]
 }

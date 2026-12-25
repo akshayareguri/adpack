@@ -1,0 +1,82 @@
+[
+  {
+    "id": "parcel-01",
+    "name": "Electronics Crate",
+    "slot": "Priority Dispatch",
+    "category": "Electronics",
+    "cost": 60,
+    "revenue": 126
+  },
+  {
+    "id": "parcel-02",
+    "name": "Appliance Box",
+    "slot": "Morning Van Run",
+    "category": "Electronics",
+    "cost": 50,
+    "revenue": 104
+  },
+  {
+    "id": "parcel-03",
+    "name": "Medicine Cold Pack",
+    "slot": "Express Route",
+    "category": "Medical",
+    "cost": 50,
+    "revenue": 104
+  },
+  {
+    "id": "parcel-04",
+    "name": "Grocery Crate",
+    "slot": "Local Delivery",
+    "category": "Grocery",
+    "cost": 25,
+    "revenue": 45
+  },
+  {
+    "id": "parcel-05",
+    "name": "Hardware Toolkit Box",
+    "slot": "Afternoon Route",
+    "category": "Hardware",
+    "cost": 22,
+    "revenue": 38
+  },
+  {
+    "id": "parcel-06",
+    "name": "Bookstore Carton",
+    "slot": "Standard Route",
+    "category": "Retail",
+    "cost": 18,
+    "revenue": 30
+  },
+  {
+    "id": "parcel-07",
+    "name": "Pharma Supply Pack",
+    "slot": "Clinic Drop",
+    "category": "Medical",
+    "cost": 12,
+    "revenue": 19
+  },
+  {
+    "id": "parcel-08",
+    "name": "Fresh Produce Basket",
+    "slot": "Early Drop",
+    "category": "Grocery",
+    "cost": 15,
+    "revenue": 23
+  },
+  {
+    "id": "parcel-09",
+    "name": "Document Courier Pack",
+    "slot": "City Drop",
+    "category": "Standard",
+    "cost": 10,
+    "revenue": 14
+  },
+  {
+    "id": "parcel-10",
+    "name": "Furniture Flat-Pack",
+    "slot": "Evening Van Run",
+    "category": "Retail",
+    "cost": 35,
+    "revenue": 46
+  }
+]

@@ -16,7 +16,7 @@ async function requestJson(path, options = {}) {
     response = await fetch(url, { ...options, headers });
   } catch {
     throw new Error(
-      `Unable to reach the AdPack API at ${API_BASE_URL}. Verify the backend server is running.`
+      `Unable to reach the ParcelPack API at ${API_BASE_URL}. Verify the backend server is running.`
     );
   }
 

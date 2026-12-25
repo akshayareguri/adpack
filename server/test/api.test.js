@@ -28,7 +28,7 @@ function jsonPost(path, payload) {
   });
 }
 
-describe("AdPack Backend API", () => {
+describe("ParcelPack Backend API", () => {
   before(
     () =>
       new Promise((resolve) => {
@@ -56,7 +56,7 @@ describe("AdPack Backend API", () => {
       const { response, body } = await request("/api/health");
       assert.equal(response.status, 200);
       assert.equal(body.status, "ok");
-      assert.equal(body.service, "adpack-api");
+      assert.equal(body.service, "parcelpack-api");
       assert.ok(Number.isFinite(Date.parse(body.timestamp)));
     });
   });
@@ -109,7 +109,7 @@ describe("AdPack Backend API", () => {
   });
 
   describe("GET /api/campaigns", () => {
-    test("returns synthetic IPL campaign data that demonstrates DP > Greedy", async () => {
+    test("returns default parcel dataset that demonstrates DP > Greedy", async () => {
       const { response, body } = await request("/api/campaigns");
       assert.equal(response.status, 200);
       assert.ok(Array.isArray(body.campaigns));
@@ -136,7 +136,7 @@ describe("AdPack Backend API", () => {
   });
 
   describe("POST /api/optimize", () => {
-    test("optimizes IPL campaigns using greedy algorithm", async () => {
+    test("optimizes default parcels using greedy algorithm", async () => {
       const { body: campaignPayload } = await request("/api/campaigns");
       const { response, body } = await jsonPost("/api/optimize", {
         budget: 100,
@@ -149,7 +149,7 @@ describe("AdPack Backend API", () => {
       assert.equal(body.budget, 100);
       assert.deepEqual(
         body.selectedCampaigns.map((c) => c.id),
-        ["ipl-01", "ipl-04", "ipl-07"]
+        ["parcel-01", "parcel-04", "parcel-07"]
       );
       assert.equal(body.selectedCount, 3);
       assert.equal(body.totalCost, 97);
@@ -158,7 +158,7 @@ describe("AdPack Backend API", () => {
       assert.equal(body.budgetUtilization, 97);
     });
 
-    test("optimizes IPL campaigns using dp algorithm", async () => {
+    test("optimizes default parcels using dp algorithm", async () => {
       const { body: campaignPayload } = await request("/api/campaigns");
       const { response, body } = await jsonPost("/api/optimize", {
         budget: 100,
@@ -171,7 +171,7 @@ describe("AdPack Backend API", () => {
       assert.equal(body.budget, 100);
       assert.deepEqual(
         body.selectedCampaigns.map((c) => c.id),
-        ["ipl-02", "ipl-03"]
+        ["parcel-02", "parcel-03"]
       );
       assert.equal(body.selectedCount, 2);
       assert.equal(body.totalCost, 100);
@@ -186,8 +186,8 @@ describe("AdPack Backend API", () => {
         budget: 4.5,
         algorithm: "greedy",
         campaigns: [
-          { id: "f1", name: "Short Slot", cost: 1.5, revenue: 4 },
-          { id: "f2", name: "Mid Slot", cost: 3, revenue: 6 },
+          { id: "f1", name: "Light Parcel", cost: 1.5, revenue: 4 },
+          { id: "f2", name: "Medium Parcel", cost: 3, revenue: 6 },
         ],
       });
 
@@ -228,7 +228,7 @@ describe("AdPack Backend API", () => {
       const zeroBudgetRes = await jsonPost("/api/optimize", {
         budget: 0,
         algorithm: "greedy",
-        campaigns: [{ id: "c1", name: "Slot", cost: 10, revenue: 20 }],
+        campaigns: [{ id: "c1", name: "Box", cost: 10, revenue: 20 }],
       });
       assert.equal(zeroBudgetRes.response.status, 200);
       assert.deepEqual(zeroBudgetRes.body.selectedCampaigns, []);
@@ -336,7 +336,7 @@ describe("AdPack Backend API", () => {
   });
 
   describe("POST /api/compare", () => {
-    test("compares greedy and dp on IPL campaigns and returns improvement metrics", async () => {
+    test("compares greedy and dp on default parcels and returns improvement metrics", async () => {
       const { body: campaignPayload } = await request("/api/campaigns");
       const { response, body } = await jsonPost("/api/compare", {
         budget: 100,
@@ -348,7 +348,7 @@ describe("AdPack Backend API", () => {
 
       assert.deepEqual(
         body.greedy.selectedCampaigns.map((c) => c.id),
-        ["ipl-01", "ipl-04", "ipl-07"]
+        ["parcel-01", "parcel-04", "parcel-07"]
       );
       assert.equal(body.greedy.totalCost, 97);
       assert.equal(body.greedy.totalRevenue, 190);
@@ -357,7 +357,7 @@ describe("AdPack Backend API", () => {
 
       assert.deepEqual(
         body.dp.selectedCampaigns.map((c) => c.id),
-        ["ipl-02", "ipl-03"]
+        ["parcel-02", "parcel-03"]
       );
       assert.equal(body.dp.totalCost, 100);
       assert.equal(body.dp.totalRevenue, 208);

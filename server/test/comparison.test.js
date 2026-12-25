@@ -40,7 +40,7 @@ function runAndVerifyAll(campaigns, budget) {
 }
 
 describe("All three algorithms - required scenarios", () => {
-  test("1. Empty campaign list", () => {
+  test("1. Empty parcel list", () => {
     const { greedy: g, knapsackDP: dp, bruteForce: bf } = runAndVerifyAll([], 10);
 
     for (const res of [g, dp, bf]) {
@@ -51,10 +51,10 @@ describe("All three algorithms - required scenarios", () => {
     }
   });
 
-  test("2. Budget of zero", () => {
+  test("2. Weight limit of zero", () => {
     const campaigns = [
-      { id: "c1", name: "Powerplay", cost: 3, revenue: 12 },
-      { id: "c2", name: "DeathOvers", cost: 5, revenue: 20 },
+      { id: "c1", name: "Electronics", cost: 3, revenue: 12 },
+      { id: "c2", name: "Appliances", cost: 5, revenue: 20 },
     ];
     const { greedy: g, knapsackDP: dp, bruteForce: bf } = runAndVerifyAll(
       campaigns,
@@ -69,8 +69,8 @@ describe("All three algorithms - required scenarios", () => {
     }
   });
 
-  test("3. One campaign (fits within budget and exact budget)", () => {
-    const single = [{ id: "c1", name: "InningsBreak", cost: 4, revenue: 15 }];
+  test("3. One parcel (fits within weight limit and exact weight limit)", () => {
+    const single = [{ id: "c1", name: "GroceryCrate", cost: 4, revenue: 15 }];
 
     const fitResults = runAndVerifyAll(single, 10);
     for (const res of Object.values(fitResults)) {
@@ -89,8 +89,8 @@ describe("All three algorithms - required scenarios", () => {
     }
   });
 
-  test("4. Campaign cost greater than budget", () => {
-    const singleTooExpensive = [{ id: "c1", name: "FinalSlot", cost: 12, revenue: 50 }];
+  test("4. Parcel weight greater than weight limit", () => {
+    const singleTooExpensive = [{ id: "c1", name: "HeavyCrate", cost: 12, revenue: 50 }];
     const singleResults = runAndVerifyAll(singleTooExpensive, 10);
     for (const res of Object.values(singleResults)) {
       assert.deepEqual(res.selectedCampaigns, []);
@@ -110,7 +110,7 @@ describe("All three algorithms - required scenarios", () => {
     assert.equal(mixedResults.greedy.totalRevenue, 26);
   });
 
-  test("5. Multiple campaigns with the same ratio", () => {
+  test("5. Multiple parcels with the same ratio", () => {
     // All campaigns have revenue/cost ratio = 2.
     // Greedy breaks ties by higher revenue, picking SameRatio-Large (cost 4, rev 8)
     // and leaving 2 unused, whereas DP & Brute Force pick B + C (cost 6, rev 12).
@@ -130,7 +130,7 @@ describe("All three algorithms - required scenarios", () => {
     assert.ok(g.totalRevenue < dp.totalRevenue);
   });
 
-  test("6. Two or more campaigns that produce an optimal combination", () => {
+  test("6. Two or more parcels that produce an optimal combination", () => {
     const campaigns = [
       { id: "c1", name: "SingleBig", cost: 9, revenue: 18 },
       { id: "c2", name: "Combo1", cost: 3, revenue: 7 },
@@ -169,11 +169,11 @@ describe("All three algorithms - required scenarios", () => {
     assert.equal(resB.bruteForce.totalRevenue, 10);
   });
 
-  test("8. All campaigns fitting within the budget", () => {
+  test("8. All parcels fitting within the weight limit", () => {
     const campaigns = [
-      { id: "c1", name: "Slot1", cost: 2, revenue: 5 },
-      { id: "c2", name: "Slot2", cost: 3, revenue: 8 },
-      { id: "c3", name: "Slot3", cost: 4, revenue: 9 },
+      { id: "c1", name: "Parcel1", cost: 2, revenue: 5 },
+      { id: "c2", name: "Parcel2", cost: 3, revenue: 8 },
+      { id: "c3", name: "Parcel3", cost: 4, revenue: 9 },
     ];
     const { greedy: g, knapsackDP: dp, bruteForce: bf } = runAndVerifyAll(
       campaigns,
@@ -187,7 +187,7 @@ describe("All three algorithms - required scenarios", () => {
       assert.equal(res.unusedBudget, 3);
     }
 
-    // Subcase: all fit, including a 0-revenue campaign
+    // Subcase: all fit, including a 0-fee parcel
     const withZeroRev = [
       { id: "c1", name: "Useful", cost: 2, revenue: 5 },
       { id: "c2", name: "ZeroRev", cost: 3, revenue: 0 },
@@ -198,7 +198,7 @@ describe("All three algorithms - required scenarios", () => {
     assert.equal(zeroRevRes.greedy.totalRevenue, 5);
   });
 
-  test("9. Campaigns with equal revenue", () => {
+  test("9. Parcels with equal delivery fee", () => {
     const campaigns = [
       { id: "c1", name: "ExpensiveSameRev", cost: 6, revenue: 10 },
       { id: "c2", name: "CheapSameRevA", cost: 3, revenue: 10 },
@@ -330,7 +330,7 @@ describe("DP vs Brute Force differential comparison on small datasets", () => {
       const budget = nextInt(0, 25);
       const campaigns = Array.from({ length: count }, (_, idx) => ({
         id: `t${trial}-c${idx}`,
-        name: `Ad-${idx}`,
+        name: `Parcel-${idx}`,
         cost: nextInt(1, 12),
         revenue: nextInt(0, 30),
       }));
