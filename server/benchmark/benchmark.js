@@ -12,22 +12,22 @@ const WARMUP_RUNS = 25;
 const TIMED_REPETITIONS = 200;
 const MAX_BRUTE_FORCE_VERIFY_SIZE = 15;
 
-const IPL_SLOT_LABELS = [
-  "Powerplay Jersey Patch",
-  "Strategic Timeout Takeover",
-  "Boundary LED Ribbon",
-  "In-App Fantasy Card",
-  "Final Over Digital Spot",
-  "Dugout Overlay Banner",
-  "Super Over Countdown",
-  "Toss Coin Reveal",
-  "Player of the Match",
-  "Sixes Tracker Widget",
-  "Powerplay Scorebug",
-  "Post-Match Highlight Bumper",
-  "Pre-Show Studio Backdrop",
-  "Third Umpire Review Frame",
-  "Crowd Cam Sponsorship",
+const PARCEL_LABELS = [
+  "Electronics Crate",
+  "Grocery Crate",
+  "Medicine Cold Pack",
+  "Appliance Box",
+  "Hardware Toolkit Box",
+  "Bookstore Carton",
+  "Pharma Supply Pack",
+  "Fresh Produce Basket",
+  "Document Courier Pack",
+  "Furniture Flat-Pack",
+  "Fragile Glassware Box",
+  "Apparel Shipping Bag",
+  "Auto Parts Carton",
+  "Kitchen Supply Box",
+  "Office Stationery Pack",
 ];
 
 /**
@@ -46,72 +46,72 @@ function createSeededRandom(seed) {
 }
 
 /**
- * Deliberately constructed IPL dataset where Greedy (ratio-first) fails to find
- * the optimal combination because its top-ratio pick leaves unusable budget.
+ * Deliberately constructed parcel dataset where Greedy (ratio-first) fails to find
+ * the optimal load because its top-ratio pick leaves unusable van weight capacity.
  */
 function createGreedyTrapDataset() {
   const campaigns = [
     {
       id: "TRAP-01",
-      name: "Powerplay Marquee Takeover",
+      name: "Heavy Electronics Crate",
       cost: 55,
       revenue: 110, // ratio: 2.00
     },
     {
       id: "TRAP-02",
-      name: "Strategic Timeout Trio",
+      name: "Medicine Cold Box A",
       cost: 50,
       revenue: 95, // ratio: 1.90
     },
     {
       id: "TRAP-03",
-      name: "Final Over Digital Blast",
+      name: "Medicine Cold Box B",
       cost: 50,
       revenue: 95, // ratio: 1.90
     },
     {
       id: "TRAP-04",
-      name: "Dugout Ticker Overlay",
+      name: "Grocery Crate",
       cost: 30,
       revenue: 48, // ratio: 1.60
     },
     {
       id: "TRAP-05",
-      name: "Post-Match Replay Banner",
+      name: "Bookstore Carton",
       cost: 25,
       revenue: 35, // ratio: 1.40
     },
     {
       id: "TRAP-06",
-      name: "Pre-Match Toss Card",
+      name: "Document Courier Pack",
       cost: 20,
       revenue: 24, // ratio: 1.20
     },
   ];
 
-  // Budget 100: Greedy picks TRAP-01 (55) + TRAP-04 (30) = cost 85, rev 158.
-  // DP picks TRAP-02 (50) + TRAP-03 (50) = cost 100, rev 190.
+  // Van weight limit 100 kg: Greedy picks TRAP-01 (55) + TRAP-04 (30) = weight 85, fee 158.
+  // DP picks TRAP-02 (50) + TRAP-03 (50) = weight 100, fee 190.
   return {
-    name: "Greedy-Trap IPL Dataset (Deliberate)",
+    name: "Greedy-Trap Parcel Dataset (Deliberate)",
     description:
-      "Hand-crafted 6-campaign dataset where Greedy's highest-ratio pick blocks the optimal 100-unit pair.",
+      "Hand-crafted 6-parcel dataset where Greedy's highest-ratio pick blocks the optimal 100 kg pair.",
     campaigns,
     budget: 100,
   };
 }
 
 /**
- * Generates a reproducible synthetic dataset of n IPL campaigns with integer costs
- * and integer revenues, plus a realistic constrained budget (~55% of total cost).
+ * Generates a reproducible synthetic dataset of n parcels with integer weights (kg)
+ * and integer delivery fees (₹), plus a realistic van weight limit (~55% of total weight).
  */
 function generateSyntheticDataset(count, rand) {
   const campaigns = [];
   let totalCostSum = 0;
 
   for (let i = 0; i < count; i++) {
-    const label = IPL_SLOT_LABELS[i % IPL_SLOT_LABELS.length];
-    const cost = 20 + Math.floor(rand() * 121); // integer cost in [20, 140]
-    const multiplier = 1.25 + rand() * 0.95; // efficiency roughly 1.25x to 2.20x
+    const label = PARCEL_LABELS[i % PARCEL_LABELS.length];
+    const cost = 20 + Math.floor(rand() * 121); // integer weight in [20, 140] kg
+    const multiplier = 1.25 + rand() * 0.95; // fee-to-weight ratio roughly 1.25x to 2.20x
     const bonus = Math.floor(rand() * 25);
     const revenue = Math.round(cost * multiplier + bonus);
 
@@ -127,8 +127,8 @@ function generateSyntheticDataset(count, rand) {
   const budget = Math.floor(totalCostSum * 0.55);
 
   return {
-    name: `Synthetic ${count} Campaigns`,
-    description: `Seeded random dataset (${count} campaigns, budget set to 55% of total cost).`,
+    name: `Synthetic ${count} Parcels`,
+    description: `Seeded random dataset (${count} parcels, van weight limit set to 55% of total weight).`,
     campaigns,
     budget,
   };
@@ -254,7 +254,7 @@ function findDivergentDataset(count) {
       return {
         ...dataset,
         seed,
-        description: `Seeded random dataset (${count} campaigns, budget set to 55% of total cost). Seed ${seed}, the first seed where DP beats Greedy (found after ${attempt} attempts).`,
+        description: `Seeded random dataset (${count} parcels, van weight limit set to 55% of total weight). Seed ${seed}, the first seed where DP beats Greedy (found after ${attempt} attempts).`,
       };
     }
   }
@@ -296,8 +296,8 @@ const SCALING_CAMPAIGN_COUNT = 30;
 const SCALING_BUDGETS = [100, 500, 1000, 2000, 5000, 10000, 20000];
 
 /**
- * Keeps the campaigns fixed and only grows the budget, so any change in DP
- * runtime is caused by the budget alone (DP is O(n * B)).
+ * Keeps the parcels fixed and only grows the van weight limit, so any change in DP
+ * runtime is caused by the weight limit alone (DP is O(n * B)).
  */
 function runBudgetScaling() {
   const base = generateSyntheticDataset(
@@ -330,7 +330,7 @@ function formatPct(value) {
 function buildMarkdownReport(results, metadata, scaling, rates) {
   const lines = [];
 
-  lines.push("# AdPack Benchmark Results: Greedy vs. 0/1 Knapsack DP");
+  lines.push("# ParcelPack Benchmark Results: Greedy vs. 0/1 Knapsack DP");
   lines.push("");
   lines.push(
     "Generated automatically by [`server/benchmark/benchmark.js`](../server/benchmark/benchmark.js) using real `performance.now()` measurements."
@@ -352,10 +352,10 @@ function buildMarkdownReport(results, metadata, scaling, rates) {
   lines.push("## Benchmark Methodology");
   lines.push("");
   lines.push(
-    "1. **Reproducible Synthetic Data:** A deterministic Mulberry32 PRNG generates campaigns with integer costs (`20–140`), efficiency-scaled revenues (`1.25x–2.20x + 0–24`), and constrained budgets set to `55%` of total campaign cost."
+    "1. **Reproducible Synthetic Data:** A deterministic Mulberry32 PRNG generates parcels with integer weights (`20–140` kg), fee-scaled values (`1.25x–2.20x + 0–24` ₹), and constrained van weight limits set to `55%` of total parcel weight."
   );
   lines.push(
-    "2. **Greedy-Trap & Divergent Datasets:** Includes a hand-crafted 6-campaign trap (`budget = 100`) plus deterministic seed searches (`findDivergentDataset`) for `n = 10, 20, 30` alongside identical inputs for both algorithms."
+    "2. **Greedy-Trap & Divergent Datasets:** Includes a hand-crafted 6-parcel trap (`weight limit = 100` kg) plus deterministic seed searches (`findDivergentDataset`) for `n = 10, 20, 30` alongside identical inputs for both algorithms."
   );
   lines.push(
     `3. **Timing Protocol:** Each algorithm runs \`${WARMUP_RUNS}\` warmup iterations (for V8 JIT stabilization) followed by \`${TIMED_REPETITIONS}\` timed repetitions measured via Node.js \`performance.now()\`, reporting \`totalElapsedMs / ${TIMED_REPETITIONS}\`.`
@@ -364,7 +364,7 @@ function buildMarkdownReport(results, metadata, scaling, rates) {
     `4. **Small-Dataset Verification:** Datasets with \`n <= ${MAX_BRUTE_FORCE_VERIFY_SIZE}\` are verified once against \`bruteForce()\` to confirm \`DP === BruteForce\` and \`totalCost <= budget\`. Exponential \`O(2^n)\` Brute Force is skipped on larger datasets.`
   );
   lines.push(
-    `5. **500-Trial Loss Rate & Budget-Scaling Sweeps:** Evaluates \`${RATE_TRIALS}\` random seeds (\`1..${RATE_TRIALS}\`) for \`n = 10, 20, 30\` to measure overall Greedy loss frequency, and fixes \`n = ${SCALING_CAMPAIGN_COUNT}\` across budgets \`${SCALING_BUDGETS.join(", ")}\` to isolate \`O(n * B)\` scaling.`
+    `5. **500-Trial Loss Rate & Weight-Limit Scaling Sweeps:** Evaluates \`${RATE_TRIALS}\` random seeds (\`1..${RATE_TRIALS}\`) for \`n = 10, 20, 30\` to measure overall Greedy loss frequency, and fixes \`n = ${SCALING_CAMPAIGN_COUNT}\` across weight limits \`${SCALING_BUDGETS.join(", ")}\` kg to isolate \`O(n * B)\` scaling.`
   );
   lines.push(
     "6. **Deterministic DP Memory Reporting:** Reports exact `(n + 1) x (B + 1)` DP table dimensions and estimated numeric slot footprint (`cells * 8` bytes) instead of GC-sensitive `heapUsed` deltas."
@@ -373,7 +373,7 @@ function buildMarkdownReport(results, metadata, scaling, rates) {
   lines.push("## Summary Comparison Table");
   lines.push("");
   lines.push(
-    "| Dataset | Campaigns | Budget | Greedy Revenue | DP Revenue | Revenue Diff | Improvement | Greedy Avg (ms) | DP Avg (ms) | DP Table Memory (Cells / Est. KB) | Brute Force Check |"
+    "| Dataset | Parcels | Weight Limit (kg) | Greedy Fee (₹) | DP Fee (₹) | Fee Diff (₹) | Improvement | Greedy Avg (ms) | DP Avg (ms) | DP Table Memory (Cells / Est. KB) | Brute Force Check |"
   );
   lines.push(
     "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |"
@@ -393,10 +393,10 @@ function buildMarkdownReport(results, metadata, scaling, rates) {
     lines.push(`### ${r.name}`);
     lines.push(`- **Notes:** ${r.description}`);
     lines.push(
-      `- **Greedy Selection:** ${r.greedySelectedCount} campaigns, cost \`${r.greedyCost}/${r.budget}\`, revenue \`${r.greedyRevenue}\``
+      `- **Greedy Selection:** ${r.greedySelectedCount} parcels, weight \`${r.greedyCost}/${r.budget}\` kg, delivery fee \`₹${r.greedyRevenue}\``
     );
     lines.push(
-      `- **DP Selection:** ${r.dpSelectedCount} campaigns, cost \`${r.dpCost}/${r.budget}\`, revenue \`${r.dpRevenue}\``
+      `- **DP Selection:** ${r.dpSelectedCount} parcels, weight \`${r.dpCost}/${r.budget}\` kg, delivery fee \`₹${r.dpRevenue}\``
     );
     lines.push(
       `- **DP Table Dimensions:** \`${r.dpFootprint.rows} x ${r.dpFootprint.cols}\` = \`${r.dpFootprint.totalCells.toLocaleString("en-US")}\` cells (~${r.dpFootprint.estimatedKB.toFixed(2)} KB numeric array footprint)`
@@ -415,7 +415,7 @@ function buildMarkdownReport(results, metadata, scaling, rates) {
     `Each row uses ${RATE_TRIALS} random datasets (seeds 1 to ${RATE_TRIALS}). Use these averages, not the single cases above, when quoting an overall improvement.`
   );
   lines.push("");
-  lines.push("| Campaigns | Greedy loses | Avg DP gain (all datasets) | Max DP gain |");
+  lines.push("| Parcels | Greedy loses | Avg DP gain (all datasets) | Max DP gain |");
   lines.push("| :---: | :---: | :---: | :---: |");
   for (const r of rates) {
     lines.push(
@@ -424,13 +424,13 @@ function buildMarkdownReport(results, metadata, scaling, rates) {
   }
   lines.push("");
 
-  lines.push("## DP Runtime as the Budget Grows (campaigns fixed)");
+  lines.push("## DP Runtime as the Van Weight Limit Grows (parcels fixed)");
   lines.push("");
   lines.push(
-    `Same ${SCALING_CAMPAIGN_COUNT} campaigns every row. Only the budget changes, so the change in DP time is caused by the budget alone.`
+    `Same ${SCALING_CAMPAIGN_COUNT} parcels every row. Only the van weight limit changes, so the change in DP time is caused by the weight limit alone.`
   );
   lines.push("");
-  lines.push("| Budget | DP Table Cells | Greedy Avg (ms) | DP Avg (ms) |");
+  lines.push("| Weight Limit (kg) | DP Table Cells | Greedy Avg (ms) | DP Avg (ms) |");
   lines.push("| :---: | :---: | :---: | :---: |");
   for (const row of scaling) {
     lines.push(
@@ -439,7 +439,7 @@ function buildMarkdownReport(results, metadata, scaling, rates) {
   }
   lines.push("");
   lines.push(
-    "DP time rises roughly in step with the budget (O(n * B)), while Greedy stays flat because it only depends on n."
+    "DP time rises roughly in step with the van weight limit (O(n * B)), while Greedy stays flat because it only depends on n."
   );
   lines.push("");
 
@@ -447,25 +447,25 @@ function buildMarkdownReport(results, metadata, scaling, rates) {
   lines.push("");
   lines.push("### 1. Solution Quality (Exactness vs. Heuristic)");
   lines.push(
-    `- **0/1 Knapsack DP** guarantees the mathematically optimal revenue on every integer-budget dataset (verified against Brute Force on small datasets).`
+    `- **0/1 Knapsack DP** guarantees the mathematically optimal delivery fee on every integer weight-limit dataset (verified against Brute Force on small datasets).`
   );
   lines.push(
-    `- On **${trap.name}**, Greedy achieved \`${trap.greedyRevenue}\` while DP achieved \`${trap.dpRevenue}\` (+${trap.revenueDifference}, a **${formatPct(trap.improvementPercent)}** gain) because Greedy's highest-ratio pick left budget that could not accommodate better paired combinations.`
+    `- On **${trap.name}**, Greedy achieved \`₹${trap.greedyRevenue}\` while DP achieved \`₹${trap.dpRevenue}\` (+₹${trap.revenueDifference}, a **${formatPct(trap.improvementPercent)}** gain) because Greedy's highest-ratio pick left van capacity that could not accommodate better paired combinations.`
   );
   lines.push("");
   lines.push("### 2. Execution Time (Measured Runtime)");
   if (syn10 && syn30) {
     lines.push(
-      `- **Greedy** stayed very fast across all sizes: \`${formatMs(syn10.greedyAvgMs)} ms\` at 10 campaigns and \`${formatMs(syn30.greedyAvgMs)} ms\` at 30 campaigns.`
+      `- **Greedy** stayed very fast across all sizes: \`${formatMs(syn10.greedyAvgMs)} ms\` at 10 parcels and \`${formatMs(syn30.greedyAvgMs)} ms\` at 30 parcels.`
     );
     lines.push(
-      `- **DP** took \`${formatMs(syn10.dpAvgMs)} ms\` at 10 campaigns (budget \`${syn10.budget}\`) and \`${formatMs(syn30.dpAvgMs)} ms\` at 30 campaigns (budget \`${syn30.budget}\`). DP is an **exact** algorithm, not a faster one—it trades extra CPU work and memory to inspect every \`(campaign, budget)\` subproblem.`
+      `- **DP** took \`${formatMs(syn10.dpAvgMs)} ms\` at 10 parcels (weight limit \`${syn10.budget}\` kg) and \`${formatMs(syn30.dpAvgMs)} ms\` at 30 parcels (weight limit \`${syn30.budget}\` kg). DP is an **exact** algorithm, not a faster one—it trades extra CPU work and memory to inspect every \`(parcel, weight limit)\` subproblem.`
     );
   }
   lines.push("");
   lines.push("### 3. Time & Space Complexity");
   lines.push(
-    "- **Greedy:** `O(n log n)` time, `O(n)` space — runtime depends only on the number of campaigns `n`, completely independent of budget size `B`."
+    "- **Greedy:** `O(n log n)` time, `O(n)` space — runtime depends only on the number of parcels `n`, completely independent of van weight limit `B`."
   );
   lines.push(
     "- **0/1 Knapsack DP:** `O(n * B)` time and `O(n * B)` space — as both `n` and `B` grow, both runtime and DP table memory scale proportionally (pseudo-polynomial complexity)."
@@ -484,7 +484,7 @@ function buildMarkdownReport(results, metadata, scaling, rates) {
 }
 
 function printConsoleSummary(results) {
-  console.log("\n=== AdPack Benchmark: Greedy vs. 0/1 Knapsack DP ===");
+  console.log("\n=== ParcelPack Benchmark: Greedy vs. 0/1 Knapsack DP ===");
   console.log(
     `Seed: ${RANDOM_SEED} | Warmup: ${WARMUP_RUNS} | Repetitions: ${TIMED_REPETITIONS}\n`
   );
@@ -492,9 +492,9 @@ function printConsoleSummary(results) {
   const tableRows = results.map((r) => ({
     Dataset: r.name,
     n: r.campaignCount,
-    Budget: r.budget,
-    "Greedy Rev": r.greedyRevenue,
-    "DP Rev": r.dpRevenue,
+    "Limit (kg)": r.budget,
+    "Greedy Fee": r.greedyRevenue,
+    "DP Fee": r.dpRevenue,
     "Diff (+)": r.revenueDifference,
     "Gain %": formatPct(r.improvementPercent),
     "Greedy (ms)": formatMs(r.greedyAvgMs),
@@ -529,10 +529,10 @@ async function main() {
   };
 
   printConsoleSummary(results);
-  console.log("DP runtime as the budget grows (30 campaigns fixed):");
+  console.log("DP runtime as the van weight limit grows (30 parcels fixed):");
   console.table(
     scaling.map((r) => ({
-      Budget: r.budget,
+      "Limit (kg)": r.budget,
       Cells: r.cells,
       "Greedy (ms)": formatMs(r.greedyAvgMs),
       "DP (ms)": formatMs(r.dpAvgMs),

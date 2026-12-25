@@ -95,7 +95,7 @@ export default function AdManagementPage() {
       <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold text-slate-900">
-            IPL {LABELS.entities.singularTitle} Inventory
+            {LABELS.entities.singularTitle} Inventory
           </h2>
           <p className="mt-1 text-xs text-slate-500">
             Changes apply immediately across Dashboard,{" "}
@@ -137,7 +137,7 @@ export default function AdManagementPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={`Search ${LABELS.entities.plural} by name, ID, or slot...`}
+            placeholder={`Search ${LABELS.entities.plural} by name, ID, or route...`}
             className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
         </div>
@@ -151,7 +151,7 @@ export default function AdManagementPage() {
       {campaigns.length === 0 ? (
         <EmptyState
           title={`No ${LABELS.entities.plural} available`}
-          description={`Add a new ${LABELS.entities.singular} or restore the default IPL ${LABELS.entities.plural} from the backend.`}
+          description={`Add a new ${LABELS.entities.singular} or restore the default ${LABELS.entities.plural} from the backend.`}
           actionLabel={`Add ${LABELS.entities.singularTitle}`}
           onAction={handleOpenAdd}
         />
@@ -204,7 +204,7 @@ export default function AdManagementPage() {
                         {ad.cost}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900 tabular-nums">
-                        ₹{ad.revenue}L
+                        ₹{ad.revenue}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 font-medium text-blue-700 tabular-nums">
                         {rate}

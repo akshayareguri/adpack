@@ -33,18 +33,18 @@ describe("bruteForce algorithm", () => {
     assert.equal(result.unusedBudget, 2);
   });
 
-  test("throws RangeError when more than 20 campaigns are passed", () => {
+  test("throws RangeError when more than 20 parcels are passed", () => {
     const ads = Array.from({ length: 21 }, (_, idx) => ({
-      name: `Ad-${idx}`,
+      name: `Parcel-${idx}`,
       cost: 1,
       revenue: 1,
     }));
     assert.throws(() => bruteForce(ads, 10), RangeError);
   });
 
-  test("handles boundary of exactly 20 campaigns", () => {
+  test("handles boundary of exactly 20 parcels", () => {
     const ads = Array.from({ length: 20 }, (_, idx) => ({
-      name: `Ad-${idx}`,
+      name: `Parcel-${idx}`,
       cost: 1,
       revenue: 2,
     }));

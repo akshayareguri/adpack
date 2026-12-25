@@ -5,12 +5,12 @@ import {
   Clock,
   Gauge,
   IndianRupee,
-  ListVideo,
+  Package,
   Percent,
   RefreshCw,
   SlidersHorizontal,
   Sparkles,
-  Tv,
+  Truck,
 } from "lucide-react";
 import { optimizeAds } from "../api/adpackApi.js";
 import SelectedAdsTable from "../components/SelectedAdsTable.jsx";
@@ -88,7 +88,7 @@ export default function DashboardPage({ onNavigate }) {
   };
 
   if (isBootstrapping) {
-    return <LoadingState message="Loading IPL ads and planner configuration..." />;
+    return <LoadingState message="Loading parcels and load optimiser configuration..." />;
   }
 
   if (bootstrapError) {
@@ -104,8 +104,8 @@ export default function DashboardPage({ onNavigate }) {
     {
       id: "ads",
       title: LABELS.nav.ads,
-      description: `Add, edit, or remove IPL ${LABELS.entities.plural} and inspect revenue per second.`,
-      icon: ListVideo,
+      description: `Add, edit, or remove ${LABELS.entities.plural} and inspect delivery fee per kg.`,
+      icon: Package,
       accent: "bg-blue-50 text-blue-600",
     },
     {
@@ -119,7 +119,7 @@ export default function DashboardPage({ onNavigate }) {
       id: "comparison",
       title: LABELS.nav.comparison,
       description:
-        "Compare Greedy vs. DP side by side with revenue gap charts.",
+        "Compare Greedy vs. DP side by side with delivery fee gap charts.",
       icon: BarChart3,
       accent: "bg-indigo-50 text-indigo-600",
     },
@@ -140,18 +140,18 @@ export default function DashboardPage({ onNavigate }) {
         <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-blue-200 ring-1 ring-white/15">
-              <Tv className="h-3.5 w-3.5 text-red-400" />
+              <Truck className="h-3.5 w-3.5 text-red-400" />
               <span>{LABELS.app.subtitle}</span>
             </div>
             <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              {LABELS.app.name} Broadcast Analytics
+              {LABELS.app.name} Load Analytics
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-300">
               {LABELS.app.tagline}
             </p>
           </div>
 
-          {/* Break length quick adjuster */}
+          {/* Van weight limit quick adjuster */}
           <form
             onSubmit={handleApplyBudget}
             noValidate
@@ -197,7 +197,7 @@ export default function DashboardPage({ onNavigate }) {
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title={LABELS.fields.airtimeAvailable}
-          value={`${budget} sec`}
+          value={`${budget} kg`}
           subtitle={LABELS.fields.budget}
           icon={Clock}
           accent="blue"
@@ -205,8 +205,8 @@ export default function DashboardPage({ onNavigate }) {
         <StatCard
           title={LABELS.fields.availableAdsCount}
           value={campaigns.length}
-          subtitle={`Active IPL ${LABELS.entities.plural} in planner`}
-          icon={ListVideo}
+          subtitle={`Active ${LABELS.entities.plural} in load optimiser`}
+          icon={Package}
           accent="slate"
         />
         <StatCard
@@ -215,7 +215,7 @@ export default function DashboardPage({ onNavigate }) {
             isLoadingDp
               ? "..."
               : dpResult
-                ? `₹${dpResult.totalRevenue}L`
+                ? `₹${dpResult.totalRevenue}`
                 : LABELS.common.notAvailable
           }
           subtitle={`Computed live via ${LABELS.algorithms.dp.name}`}
@@ -234,7 +234,7 @@ export default function DashboardPage({ onNavigate }) {
           }
           subtitle={
             dpResult
-              ? `${dpResult.totalCost} sec used • ${dpResult.unusedBudget} sec unused`
+              ? `${dpResult.totalCost} kg used • ${dpResult.unusedBudget} kg unused`
               : "Awaiting DP calculation"
           }
           icon={Percent}
@@ -282,13 +282,13 @@ export default function DashboardPage({ onNavigate }) {
         </div>
       </section>
 
-      {/* Live DP schedule snapshot */}
+      {/* Live DP load snapshot */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-blue-600" />
             <h3 className="text-base font-semibold text-slate-900">
-              Optimal Schedule Preview ({LABELS.algorithms.dp.name})
+              Optimal Load Preview ({LABELS.algorithms.dp.name})
             </h3>
           </div>
           <button
@@ -307,13 +307,13 @@ export default function DashboardPage({ onNavigate }) {
         {campaigns.length === 0 ? (
           <EmptyState
             title={`No ${LABELS.entities.plural} in inventory`}
-            description={`Add ${LABELS.entities.plural} in ${LABELS.nav.ads} to calculate optimal break revenue.`}
+            description={`Add ${LABELS.entities.plural} in ${LABELS.nav.ads} to calculate optimal delivery fee.`}
             actionLabel={`Go to ${LABELS.nav.ads}`}
             onAction={() => onNavigate("ads")}
           />
         ) : isLoadingDp ? (
           <LoadingState
-            message={`Calculating maximum possible revenue via ${LABELS.algorithms.dp.name}...`}
+            message={`Calculating maximum delivery fee via ${LABELS.algorithms.dp.name}...`}
           />
         ) : dpResult ? (
           <div className="space-y-4">

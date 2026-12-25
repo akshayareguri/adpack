@@ -59,7 +59,7 @@ export default function BenchmarksPage() {
   }));
 
   const revenueChartData = results.map((row) => ({
-    name: row.name.replace(/Campaigns?/gi, "Ads"),
+    name: row.name.replace(/Campaigns?/gi, "Parcels"),
     shortName: row.seed
       ? `Synthetic ${row.campaignCount}`
       : `Greedy-Trap (${row.campaignCount})`,
@@ -119,7 +119,7 @@ export default function BenchmarksPage() {
         </div>
       </section>
 
-      {/* Charts: Ad Count vs Execution Time & Revenue Gap */}
+      {/* Charts: Parcel Count vs Execution Time & Fee Gap */}
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="mb-4 flex items-center gap-2">
@@ -193,12 +193,15 @@ export default function BenchmarksPage() {
                   tick={{ fill: "#334155", fontSize: 11 }}
                   interval={0}
                 />
-                <YAxis tick={{ fill: "#475569", fontSize: 12 }} unit="L" />
+                <YAxis
+                  tick={{ fill: "#475569", fontSize: 12 }}
+                  tickFormatter={(val) => `₹${val}`}
+                />
                 <Tooltip
                   labelFormatter={(_label, payload) =>
                     payload?.[0]?.payload?.name ?? _label
                   }
-                  formatter={(val) => [`₹${val}L`]}
+                  formatter={(val) => [`₹${val}`]}
                   contentStyle={{
                     borderRadius: "0.75rem",
                     borderColor: "#E2E8F0",
@@ -221,8 +224,8 @@ export default function BenchmarksPage() {
             </ResponsiveContainer>
           </div>
           <p className="mt-2 text-xs text-slate-500">
-            DP consistently closes the revenue gap where Greedy&apos;s ratio
-            heuristic leaves airtime poorly packed.
+            DP consistently closes the delivery fee gap where Greedy&apos;s ratio
+            heuristic leaves van capacity poorly packed.
           </p>
         </div>
       </section>
@@ -241,9 +244,9 @@ export default function BenchmarksPage() {
                 <th className="px-4 py-3">Dataset</th>
                 <th className="px-4 py-3">{LABELS.entities.pluralTitle}</th>
                 <th className="px-4 py-3">{LABELS.fields.budget}</th>
-                <th className="px-4 py-3">Greedy Rev</th>
-                <th className="px-4 py-3">DP Rev</th>
-                <th className="px-4 py-3">Revenue Gap</th>
+                <th className="px-4 py-3">Greedy Fee</th>
+                <th className="px-4 py-3">DP Fee</th>
+                <th className="px-4 py-3">Fee Gap</th>
                 <th className="px-4 py-3">Greedy Avg</th>
                 <th className="px-4 py-3">DP Avg</th>
                 <th className="px-4 py-3">Brute Force Check</th>
@@ -254,10 +257,10 @@ export default function BenchmarksPage() {
                 <tr key={row.name} className="hover:bg-slate-50/80">
                   <td className="px-4 py-3">
                     <div className="font-medium text-slate-900">
-                      {row.name.replace(/Campaigns?/gi, "Ads")}
+                      {row.name.replace(/Campaigns?/gi, "Parcels")}
                     </div>
                     <div className="max-w-xs text-xs text-slate-500">
-                      {row.description.replace(/campaigns?/gi, "ads")}
+                      {row.description.replace(/campaigns?/gi, "parcels")}
                     </div>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 tabular-nums">
@@ -267,13 +270,13 @@ export default function BenchmarksPage() {
                     {row.budget}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 font-medium text-red-600 tabular-nums">
-                    ₹{row.greedyRevenue}L
+                    ₹{row.greedyRevenue}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 font-semibold text-blue-600 tabular-nums">
-                    ₹{row.dpRevenue}L
+                    ₹{row.dpRevenue}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 font-semibold text-emerald-700 tabular-nums">
-                    +₹{row.revenueDifference}L (
+                    +₹{row.revenueDifference} (
                     {row.improvementPercent.toFixed(2)}%)
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-slate-600 tabular-nums">
@@ -292,9 +295,9 @@ export default function BenchmarksPage() {
         </div>
       </section>
 
-      {/* Table 2 & 3: Budget growth + How often Greedy loses */}
+      {/* Table 2 & 3: Weight limit growth + How often Greedy loses */}
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        {/* Budget growth table + mini chart */}
+        {/* Weight limit growth table + mini chart */}
         <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
           <div className="border-b border-slate-200 px-5 py-4">
             <h3 className="text-base font-semibold text-slate-900">
@@ -419,7 +422,7 @@ export default function BenchmarksPage() {
           <div className="mt-auto border-t border-slate-100 bg-slate-50/80 p-5 text-xs leading-relaxed text-slate-600">
             <strong className="text-slate-900">Interpretation:</strong> As the
             number of {LABELS.entities.plural} grows from 10 to 30, Greedy fails
-            to find the optimal break schedule in{" "}
+            to find the optimal van load in{" "}
             <strong>
               {divergenceRates[0]?.greedyLossPercent.toFixed(1)}%
             </strong>{" "}
@@ -431,7 +434,7 @@ export default function BenchmarksPage() {
             <strong>
               {divergenceRates[0]?.maxGainPercent.toFixed(2)}%
             </strong>{" "}
-            potential revenue.
+            potential delivery fee.
           </div>
         </div>
       </section>

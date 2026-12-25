@@ -1,44 +1,57 @@
-# AdPack — IPL Smart Advertisement Planner
+# ParcelPack — Delivery-Van Load Optimiser
 
-AdPack is a full-stack web application and algorithm workbench that solves the **IPL commercial ad-break planning problem**. Given a fixed commercial break budget (airtime in seconds) and a catalog of IPL advertising campaigns—each with a cost (duration) and expected revenue—AdPack compares a **Greedy (revenue-per-second heuristic)** against **0/1 Knapsack Dynamic Programming** (verified on small datasets with **Brute Force**) to maximize total expected revenue without exceeding the budget.
+ParcelPack is a full-stack web application and algorithm workbench that solves the **delivery-van load optimisation problem**. Given a fixed van weight limit (in kg) and a catalog of delivery parcels—each with a weight (in kg) and a delivery fee (in ₹)—ParcelPack compares a **Greedy (fee-per-kg heuristic)** against **0/1 Knapsack Dynamic Programming** (verified on small datasets with **Brute Force**) to maximize total delivery fee without exceeding the van's weight limit.
+
+### Domain Mapping (API Keys vs. Story Concepts)
+
+| Internal / API Field | ParcelPack Concept | Unit |
+| :--- | :--- | :--- |
+| `budget` | Van weight limit | kg |
+| `cost` | Parcel weight | kg |
+| `revenue` | Delivery fee | ₹ |
+| `campaigns` / item | Parcels | — |
+| Trip / load | Single van trip | — |
+| `ParcelPack` | Delivery-Van Load Optimiser | — |
+
+*(Existing API routes `/api/campaigns`, `/api/optimize`, `/api/compare`, and JSON field names are kept unchanged for compatibility.)*
 
 ---
 
 ## 1. Real-World Problem Statement
 
-An IPL broadcast or advertising platform operates under a **strict commercial break capacity** (for example, a `100`-second break window). A pool of $n$ candidate ad campaigns is available, where each campaign $i$ has:
+A delivery operation operates under a **strict van weight limit** (for example, a `100` kg van trip). A pool of $n$ candidate parcels is available, where each parcel $i$ has:
 
-- **Campaign ID** (`id`)
-- **Campaign Name** (`name`, plus optional match `slot` and `category`)
-- **Campaign Cost** (`cost` — airtime duration in seconds)
-- **Expected Revenue** (`revenue` — projected earnings in ₹ lakh)
+- **Parcel ID** (`id`)
+- **Parcel Name** (`name`, plus optional delivery route `slot` and `category`)
+- **Parcel Weight** (`cost` — weight in kg)
+- **Delivery Fee** (`revenue` — fee earned in ₹)
 
-**Objective:** Select an all-or-nothing subset of campaigns (each campaign can be chosen at most once, with no partial placements) such that:
+**Objective:** Select an all-or-nothing subset of parcels (each parcel can be loaded at most once, with no partial parcels) such that:
 
 $$\sum_{i \in S} \text{cost}_i \le B \quad \text{and} \quad \sum_{i \in S} \text{revenue}_i \text{ is maximized}$$
 
-where $B$ is the available budget (break length).
+where $B$ is the available van weight limit (in kg).
 
 ---
 
-## 2. Why We Selected the IPL Advertising Use Case
+## 2. Why We Selected the Delivery-Van Loading Use Case
 
-- **Natural 0/1 Constraint:** Broadcast ad spots (such as *Powerplay Title Spotlight*, *Strategic Timeout Banner*, or *Death Overs Dugout Takeover*) cannot be split into fractions—either the full campaign airs or it is skipped.
-- **High Cost of Suboptimal Packing:** Leaving even a few seconds unused during peak IPL overs directly loses revenue. A Greedy ratio heuristic often picks one high-ratio ad that strands leftover airtime, whereas Dynamic Programming finds combinations that pack the break more profitably.
-- **Discrete Integer Capacities:** Commercial durations and break lengths are naturally whole seconds (e.g., `10s`, `15s`, `50s`, `100s`), which aligns cleanly with the integer-capacity requirement of 2D 0/1 Knapsack Dynamic Programming.
+- **Natural 0/1 Constraint:** Parcels (such as *Electronics Crate*, *Grocery Crate*, or *Medicine Cold Pack*) cannot be split into fractions—either the whole parcel goes on the van or it stays behind.
+- **High Cost of Suboptimal Packing:** Leaving unused weight capacity on a van trip directly reduces delivery fee earnings. A Greedy ratio heuristic often picks one high fee-per-kg parcel that strands leftover capacity, whereas Dynamic Programming finds combinations that pack the van more profitably.
+- **Discrete Integer Capacities:** Parcel weights and van limits are naturally whole kilograms (e.g., `10 kg`, `15 kg`, `50 kg`, `100 kg`), which aligns cleanly with the integer-capacity requirement of 2D 0/1 Knapsack Dynamic Programming.
 
 ---
 
 ## 3. How the System Works
 
-1. **Seed Dataset (`server/src/data/iplAds.json`):** Stores 10 IPL ad campaigns (`ipl-01` through `ipl-10`) with a default break length of `100` seconds.
+1. **Seed Dataset (`server/src/data/iplAds.json`):** Stores 10 delivery parcels (`parcel-01` through `parcel-10`) with a default van weight limit of `100` kg.
 2. **Express REST API (`server/`):** Serves the default dataset via `GET /api/campaigns` and executes server-side optimization (`POST /api/optimize`) and side-by-side comparison (`POST /api/compare`) using the `greedy` and `knapsackDP` modules.
 3. **Interactive Dashboard (`client/`):** A React + Vite + Tailwind CSS + Recharts frontend with five views:
-   - **Dashboard:** Live break length control, KPI summary cards, quick navigation, and live 0/1 Knapsack DP optimal schedule preview.
-   - **Ad Management:** Searchable inventory table with client-side add, edit, delete, and reset-to-default-JSON actions (no login or database).
-   - **Ad Optimizer:** Run either `0/1 Knapsack DP` or `Greedy` for a chosen break length and inspect utilization and selected ads.
-   - **Algorithm Comparison:** Runs both algorithms on the same dataset and break length, displaying revenue difference, improvement percentage, a Recharts bar chart, and side-by-side breakdowns.
-   - **Benchmarks:** Loads static JSON measurements generated by the Node.js benchmark suite and renders scaling and revenue-gap Recharts charts.
+   - **Dashboard:** Live van weight limit control, KPI summary cards, quick navigation, and live 0/1 Knapsack DP optimal load preview.
+   - **Parcel Management:** Searchable inventory table with client-side add, edit, delete, and reset-to-default-JSON actions (no login or database).
+   - **Load Optimizer:** Run either `0/1 Knapsack DP` or `Greedy` for a chosen van weight limit and inspect utilization and selected parcels.
+   - **Algorithm Comparison:** Runs both algorithms on the same dataset and weight limit, displaying delivery fee difference, improvement percentage, a Recharts bar chart, and side-by-side breakdowns.
+   - **Benchmarks:** Loads static JSON measurements generated by the Node.js benchmark suite and renders scaling and delivery fee gap Recharts charts.
 4. **Offline Benchmark & Correctness Suite (`server/benchmark/benchmark.js`):** Measures Greedy vs. DP using `performance.now()` on reproducible seeded datasets, verifies DP against Brute Force on small inputs (`n <= 15`), and writes reports to `docs/benchmark-results.md` and `docs/benchmark-results.json`.
 
 ---
@@ -48,8 +61,8 @@ where $B$ is the available budget (break length).
 ```mermaid
 flowchart LR
   subgraph Client["Frontend (React + Vite + Tailwind + Recharts)"]
-    UI["Pages: Dashboard, Ad Management, Optimizer, Comparison, Benchmarks"]
-    CTX["AdPlannerContext (In-Memory Inventory & Break Length)"]
+    UI["Pages: Dashboard, Parcel Management, Load Optimizer, Comparison, Benchmarks"]
+    CTX["AdPlannerContext (In-Memory Parcel Inventory & Weight Limit)"]
     API_CLIENT["adpackApi.js (fetch client)"]
     STATIC_JSON["public/benchmark-results.json"]
     UI --> CTX
@@ -61,7 +74,7 @@ flowchart LR
     APP["app.js (CORS, JSON middleware, /api/health)"]
     CAMP_ROUTE["campaignRoutes.js (GET /api/campaigns)"]
     OPT_ROUTE["optimizerRoutes.js (POST /api/optimize, POST /api/compare)"]
-    DATA["src/data/iplAds.json"]
+    DATA["src/data/iplAds.json (Parcel Dataset)"]
 
     subgraph Algos["Core Algorithms"]
       GREEDY["greedy.js"]
@@ -113,30 +126,30 @@ flowchart LR
 ## 6. Algorithms Explained
 
 ### A. Greedy Algorithm (`server/src/algorithms/greedy.js`)
-1. Validates that `campaigns` is an array, `budget >= 0`, and each campaign has finite `cost > 0` and `revenue >= 0`.
-2. Computes the efficiency ratio `revenue / cost` for each campaign without mutating the input array.
-3. Sorts campaigns in descending ratio order (breaking ties by higher `revenue`, then original index).
-4. Iterates once through the sorted list and selects each campaign if `campaign.cost <= remainingBudget`.
-- **Strength:** Extremely fast and independent of budget magnitude.
-- **Limitation:** Locally optimal choices can leave unusable slack budget, missing higher-value combinations.
+1. Validates that `campaigns` (parcels) is an array, `budget` (van weight limit) `>= 0`, and each parcel has finite `cost > 0` and `revenue >= 0`.
+2. Computes the fee-per-kg efficiency ratio `revenue / cost` for each parcel without mutating the input array.
+3. Sorts parcels in descending ratio order (breaking ties by higher `revenue`, then original index).
+4. Iterates once through the sorted list and loads each parcel if `parcel.cost <= remainingCapacity`.
+- **Strength:** Extremely fast and independent of van weight limit magnitude.
+- **Limitation:** Locally optimal choices can leave unusable slack weight, missing higher-value combinations.
 
 ### B. 0/1 Knapsack Dynamic Programming (`server/src/algorithms/knapsackDP.js`)
-1. Enforces non-negative integer `budget` and positive integer `cost` (since budget capacities index the 2D array).
-2. Builds a 2D DP table of dimensions `(n + 1) × (budget + 1)`, where `dpTable[i][w]` stores the maximum achievable revenue using the first `i` campaigns within budget `w`.
-3. Fills the table bottom-up by comparing **skipping** campaign `i` vs. **taking** campaign `i` (when `cost <= w`).
-4. Reconstructs the exact selected campaigns by walking backward from `dpTable[n][budget]` to row `1`: whenever `dpTable[i][remainingBudget] !== dpTable[i - 1][remainingBudget]`, campaign `i - 1` was selected and its cost is subtracted from `remainingBudget`.
-- **Strength:** Mathematically guaranteed to find the global maximum revenue for integer budgets and costs.
+1. Enforces non-negative integer `budget` (weight limit) and positive integer `cost` (parcel weight), since capacities index the 2D array.
+2. Builds a 2D DP table of dimensions `(n + 1) × (budget + 1)`, where `dpTable[i][w]` stores the maximum achievable delivery fee using the first `i` parcels within weight limit `w`.
+3. Fills the table bottom-up by comparing **skipping** parcel `i` vs. **loading** parcel `i` (when `cost <= w`).
+4. Reconstructs the exact selected parcels by walking backward from `dpTable[n][budget]` to row `1`: whenever `dpTable[i][remainingBudget] !== dpTable[i - 1][remainingBudget]`, parcel `i - 1` was loaded and its weight is subtracted from `remainingBudget`.
+- **Strength:** Mathematically guaranteed to find the global maximum delivery fee for integer weight limits and parcel weights.
 
 ### C. Brute Force (`server/src/algorithms/bruteForce.js`)
-1. Recursively explores both choices (**exclude** or **include**) for every campaign across all $2^n$ subsets, pruning branches that exceed `budget`.
-2. Breaks revenue ties by preferring lower total cost.
+1. Recursively explores both choices (**exclude** or **include**) for every parcel across all $2^n$ subsets, pruning branches that exceed `budget`.
+2. Breaks delivery fee ties by preferring lower total weight.
 3. Enforces a safety cap of `MAX_BRUTE_FORCE_CAMPAIGNS = 20` (`RangeError` above 20) and is **only** used as an automated correctness oracle in tests and small-dataset benchmark verification (`n <= 15`).
 
 ---
 
 ## 7. Mathematical Recurrence Relation (0/1 Knapsack DP)
 
-Let $dp[i][w]$ denote the maximum total expected revenue using the first $i$ campaigns ($0 \le i \le n$) with remaining budget capacity $w$ ($0 \le w \le B$). Let $c_i$ and $r_i$ be the cost and expected revenue of the $i$-th campaign (`campaigns[i - 1]`).
+Let $dp[i][w]$ denote the maximum total delivery fee using the first $i$ parcels ($0 \le i \le n$) with remaining van weight limit $w$ ($0 \le w \le B$). Let $c_i$ and $r_i$ be the weight (kg) and delivery fee (₹) of the $i$-th parcel (`campaigns[i - 1]`).
 
 **Base cases:**
 
@@ -146,13 +159,13 @@ $$dp[0][w] = 0 \quad (0 \le w \le B), \qquad dp[i][0] = 0 \quad (0 \le i \le n)$
 
 $$dp[i][w] = \begin{cases} dp[i - 1][w], & \text{if } c_i > w \\ \max\Big(dp[i - 1][w],\ r_i + dp[i - 1][w - c_i]\Big), & \text{if } c_i \le w \end{cases}$$
 
-The optimal revenue is $dp[n][B]$, and selected campaigns are recovered by checking $dp[i][w] \ne dp[i - 1][w]$ from $i = n$ down to $1$.
+The optimal delivery fee is $dp[n][B]$, and selected parcels are recovered by checking $dp[i][w] \ne dp[i - 1][w]$ from $i = n$ down to $1$.
 
 ---
 
 ## 8. Time and Space Complexity
 
-Let $n$ be the number of campaigns and $B$ be the integer budget:
+Let $n$ be the number of parcels and $B$ be the integer van weight limit:
 
 | Algorithm | Time Complexity | Space Complexity | Notes |
 | :--- | :--- | :--- | :--- |
@@ -164,11 +177,15 @@ Let $n$ be the number of campaigns and $B$ be the integer budget:
 
 ## 9. Algorithm Trade-Offs
 
-- **Solution Quality vs. Speed:** DP is an **exact optimization** algorithm, not a faster one. Across `500` random synthetic datasets per size in our benchmark, Greedy failed to find the optimal solution **69.60%** of the time at $n = 10$, **76.00%** at $n = 20$, and **80.60%** at $n = 30$.
-- **Concrete IPL Example (`server/src/data/iplAds.json`, Budget = `100` sec):**
-  - **Greedy** picks `ipl-01` (`60s`, `₹126L`, ratio `2.10`), `ipl-04` (`25s`, `₹45L`, ratio `1.80`), and `ipl-07` (`12s`, `₹19L`, ratio `1.58`) $\rightarrow$ `97/100s` used, **`₹190L`** total revenue (`3s` wasted).
-  - **0/1 Knapsack DP** picks `ipl-02` (`50s`, `₹104L`, ratio `2.08`) and `ipl-03` (`50s`, `₹104L`, ratio `2.08`) $\rightarrow$ `100/100s` used, **`₹208L`** total revenue (**`+₹18L` / `+9.47%`** higher).
-- **Budget-Scaling Sensitivity:** In the `n = 30` budget-scaling sweep (`B = 100` to `20,000`), Greedy stayed flat (`0.0039–0.0112 ms`), while DP scaled from `0.0233 ms` (`3,131` cells) up to `6.3009 ms` (`620,031` cells), matching $O(n \times B)$.
+- **Solution Quality vs. Speed:** DP is an **exact optimization** algorithm, not a faster one. Across `500` random synthetic datasets per size in our benchmark, Greedy failed to find the optimal load **69.60%** of the time at $n = 10$, **76.00%** at $n = 20$, and **80.60%** at $n = 30$.
+- **Small Illustrative Example (Example 2 — Van Weight Limit = `10` kg):**
+  - Parcels: **A** (`6 kg`, `₹10`, ratio `1.67`), **B** (`5 kg`, `₹6`, ratio `1.20`), **C** (`5 kg`, `₹6`, ratio `1.20`).
+  - **Greedy** picks **A** $\rightarrow$ `6/10 kg` used, **`₹10`** total fee (`4 kg` unused).
+  - **0/1 Knapsack DP** picks **B + C** $\rightarrow$ `10/10 kg` used, **`₹12`** total fee (**`+₹2`** higher).
+- **Concrete Seed Dataset Example (`server/src/data/iplAds.json`, Van Weight Limit = `100` kg):**
+  - **Greedy** picks `parcel-01` (`60 kg`, `₹126`, ratio `2.10`), `parcel-04` (`25 kg`, `₹45`, ratio `1.80`), and `parcel-07` (`12 kg`, `₹19`, ratio `1.58`) $\rightarrow$ `97/100 kg` used, **`₹190`** total delivery fee (`3 kg` unused).
+  - **0/1 Knapsack DP** picks `parcel-02` (`50 kg`, `₹104`, ratio `2.08`) and `parcel-03` (`50 kg`, `₹104`, ratio `2.08`) $\rightarrow$ `100/100 kg` used, **`₹208`** total delivery fee (**`+₹18` / `+9.47%`** higher).
+- **Weight-Limit Scaling Sensitivity:** In the `n = 30` scaling sweep (`B = 100` to `20,000` kg), Greedy stayed flat (`0.0039–0.0112 ms`), while DP scaled from `0.0233 ms` (`3,131` cells) up to `6.3009 ms` (`620,031` cells), matching $O(n \times B)$.
 
 ---
 
@@ -183,22 +200,22 @@ Returns server health metadata.
 ```json
 {
   "status": "ok",
-  "service": "adpack-api",
+  "service": "parcelpack-api",
   "timestamp": "2026-12-12T07:35:00.000Z"
 }
 ```
 
 ### `GET /api/campaigns`
-Returns the default IPL campaign dataset from `server/src/data/iplAds.json`.
+Returns the default parcel dataset from `server/src/data/iplAds.json`.
 
 ```json
 {
   "campaigns": [
     {
-      "id": "ipl-01",
-      "name": "Powerplay Title Spotlight",
-      "slot": "Powerplay (Overs 1-6)",
-      "category": "Broadcast",
+      "id": "parcel-01",
+      "name": "Electronics Crate",
+      "slot": "Priority Dispatch",
+      "category": "Electronics",
       "cost": 60,
       "revenue": 126
     }
@@ -209,7 +226,7 @@ Returns the default IPL campaign dataset from `server/src/data/iplAds.json`.
 ```
 
 ### `POST /api/optimize`
-Runs a single algorithm (`"greedy"` or `"dp"`) on the provided `budget` and `campaigns`.
+Runs a single algorithm (`"greedy"` or `"dp"`) on the provided `budget` (van weight limit in kg) and `campaigns` (parcels).
 
 - **Request Body:**
 ```json
@@ -217,9 +234,9 @@ Runs a single algorithm (`"greedy"` or `"dp"`) on the provided `budget` and `cam
   "algorithm": "dp",
   "budget": 100,
   "campaigns": [
-    { "id": "ipl-01", "name": "Powerplay Title Spotlight", "cost": 60, "revenue": 126 },
-    { "id": "ipl-02", "name": "Death Overs Dugout Takeover", "cost": 50, "revenue": 104 },
-    { "id": "ipl-03", "name": "Innings Break Mega Spot", "cost": 50, "revenue": 104 }
+    { "id": "parcel-01", "name": "Electronics Crate", "cost": 60, "revenue": 126 },
+    { "id": "parcel-02", "name": "Appliance Box", "cost": 50, "revenue": 104 },
+    { "id": "parcel-03", "name": "Medicine Cold Pack", "cost": 50, "revenue": 104 }
   ]
 }
 ```
@@ -230,8 +247,8 @@ Runs a single algorithm (`"greedy"` or `"dp"`) on the provided `budget` and `cam
   "algorithm": "dp",
   "budget": 100,
   "selectedCampaigns": [
-    { "id": "ipl-02", "name": "Death Overs Dugout Takeover", "cost": 50, "revenue": 104 },
-    { "id": "ipl-03", "name": "Innings Break Mega Spot", "cost": 50, "revenue": 104 }
+    { "id": "parcel-02", "name": "Appliance Box", "cost": 50, "revenue": 104 },
+    { "id": "parcel-03", "name": "Medicine Cold Pack", "cost": 50, "revenue": 104 }
   ],
   "selectedCount": 2,
   "totalCost": 100,
@@ -348,10 +365,10 @@ npm test
 ```
 
 The test suite (`node --test`) covers **12 suites / 42 tests**:
-- `server/test/greedy.test.js` — ratio sorting, tie-breaking, non-mutation, fractional costs, Greedy-failure scenarios
-- `server/test/knapsackDP.test.js` — 2D DP optimality, item reconstruction, `dpResult.dpTable` shape, integer input validation
-- `server/test/bruteForce.test.js` — exhaustive $2^n$ correctness, lower-cost tie-breaking, 20-campaign boundary guard
-- `server/test/comparison.test.js` — empty arrays, zero budget, oversized items, equal ratios/revenues, invalid inputs, and differential testing (`knapsackDP` vs. `bruteForce` across 100 generated small datasets)
+- `server/test/greedy.test.js` — ratio sorting, tie-breaking, non-mutation, fractional weights, Greedy-failure scenarios
+- `server/test/knapsackDP.test.js` — 2D DP optimality, parcel reconstruction, `dpResult.dpTable` shape, integer input validation
+- `server/test/bruteForce.test.js` — exhaustive $2^n$ correctness, lower-weight tie-breaking, 20-parcel boundary guard
+- `server/test/comparison.test.js` — empty arrays, zero weight limit, oversized parcels, equal ratios/fees, invalid inputs, and differential testing (`knapsackDP` vs. `bruteForce` across 100 generated small datasets)
 - `server/test/api.test.js` — `/api/health`, CORS headers & preflight, `/api/campaigns`, `/api/optimize`, `/api/compare`, `400`/`404` handling
 
 ---
@@ -362,24 +379,24 @@ Measured on **Node.js `v24.20.0` (`win32 x64`)** using `performance.now()` with 
 
 ### Per-Dataset Comparison (Greedy vs. 0/1 Knapsack DP)
 
-| Dataset | Campaigns | Budget | Greedy Revenue | DP Revenue | Revenue Diff | Improvement | Greedy Avg (ms) | DP Avg (ms) | DP Table Footprint | Brute Force Check |
+| Dataset | Parcels | Weight Limit (kg) | Greedy Fee (₹) | DP Fee (₹) | Fee Diff (₹) | Improvement | Greedy Avg (ms) | DP Avg (ms) | DP Table Footprint | Brute Force Check |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| Greedy-Trap IPL Dataset (Deliberate) | 6 | 100 | 158 | 190 | +32 | 20.25% | 0.0106 | 0.0300 | 707 cells (~5.52 KB) | Verified (DP == BF = 190) |
-| Synthetic 10 Campaigns | 10 | 492 | 1015 | 1061 | +46 | 4.53% | 0.0033 | 0.0356 | 5,423 cells (~42.37 KB) | Verified (DP == BF = 1061) |
-| Synthetic 20 Campaigns | 20 | 876 | 1837 | 1872 | +35 | 1.91% | 0.0023 | 0.1340 | 18,417 cells (~143.88 KB) | Skipped (`n=20 > 15`) |
-| Synthetic 30 Campaigns | 30 | 1237 | 2685 | 2720 | +35 | 1.30% | 0.0043 | 0.2540 | 38,378 cells (~299.83 KB) | Skipped (`n=30 > 15`) |
+| Greedy-Trap Parcel Dataset (Deliberate) | 6 | 100 | 158 | 190 | +32 | 20.25% | 0.0106 | 0.0300 | 707 cells (~5.52 KB) | Verified (DP == BF = 190) |
+| Synthetic 10 Parcels | 10 | 492 | 1015 | 1061 | +46 | 4.53% | 0.0033 | 0.0356 | 5,423 cells (~42.37 KB) | Verified (DP == BF = 1061) |
+| Synthetic 20 Parcels | 20 | 876 | 1837 | 1872 | +35 | 1.91% | 0.0023 | 0.1340 | 18,417 cells (~143.88 KB) | Skipped (`n=20 > 15`) |
+| Synthetic 30 Parcels | 30 | 1237 | 2685 | 2720 | +35 | 1.30% | 0.0043 | 0.2540 | 38,378 cells (~299.83 KB) | Skipped (`n=30 > 15`) |
 
 ### 500-Trial Greedy Loss Frequency (Seeds 1–500)
 
-| Campaigns | Greedy Loses | Avg DP Gain (All Datasets) | Max DP Gain |
+| Parcels | Greedy Loses | Avg DP Gain (All Datasets) | Max DP Gain |
 | :---: | :---: | :---: | :---: |
 | 10 | 69.60% | 2.90% | 21.07% |
 | 20 | 76.00% | 1.26% | 7.00% |
 | 30 | 80.60% | 0.85% | 4.97% |
 
-### DP Budget-Scaling Sweep (`n = 30` Campaigns Fixed)
+### DP Weight-Limit Scaling Sweep (`n = 30` Parcels Fixed)
 
-| Budget | DP Table Cells | Greedy Avg (ms) | DP Avg (ms) |
+| Weight Limit (kg) | DP Table Cells | Greedy Avg (ms) | DP Avg (ms) |
 | :---: | :---: | :---: | :---: |
 | 100 | 3,131 | 0.0076 | 0.0233 |
 | 500 | 15,531 | 0.0046 | 0.1021 |
@@ -393,22 +410,22 @@ Measured on **Node.js `v24.20.0` (`win32 x64`)** using `performance.now()` with 
 
 ## 15. Screenshots of the Working Website
 
-All screenshots below were captured directly from the live running AdPack application (`http://localhost:5173` connected to `http://localhost:5000`).
+All screenshots below were captured directly from the live running application (`http://localhost:5173` connected to `http://localhost:5000`). *(Note: these existing screenshot PNGs still show the previous UI branding until recaptured.)*
 
 ### Dashboard
-![AdPack Dashboard](docs/screenshots/dashboard.png)
+![ParcelPack Dashboard](docs/screenshots/dashboard.png)
 
-### Ad Management
-![AdPack Ad Management](docs/screenshots/ad-management.png)
+### Parcel Management
+![ParcelPack Parcel Management](docs/screenshots/management.png)
 
-### Ad Optimizer
-![AdPack Ad Optimizer](docs/screenshots/optimizer.png)
+### Load Optimizer
+![ParcelPack Load Optimizer](docs/screenshots/optimizer.png)
 
 ### Algorithm Comparison
-![AdPack Algorithm Comparison](docs/screenshots/comparison.png)
+![ParcelPack Algorithm Comparison](docs/screenshots/comparision.png)
 
 ### Benchmarks
-![AdPack Benchmarks](docs/screenshots/benchmarks.png)
+![ParcelPack Benchmarks](docs/screenshots/benchmarks.png)
 
 ---
 
@@ -418,8 +435,3 @@ All screenshots below were captured directly from the live running AdPack applic
 - Backend API (Render): https://adpack-pihu.onrender.com (health check: https://adpack-pihu.onrender.com/api/health)
 
 Note: The backend runs on Render's free plan, so the first request after a period of inactivity can take 30 to 60 seconds.
-
-
-
-
-

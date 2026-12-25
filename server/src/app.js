@@ -47,7 +47,7 @@ export function createApp() {
   app.get("/api/health", (_req, res) => {
     res.status(200).json({
       status: "ok",
-      service: "adpack-api",
+      service: "parcelpack-api",
       timestamp: new Date().toISOString(),
     });
   });

@@ -156,7 +156,7 @@ export default function ComparisonPage() {
 
   return (
     <div className="space-y-6">
-      {/* Break length bar */}
+      {/* Van weight limit bar */}
       <form
         onSubmit={handleSubmit}
         noValidate
@@ -217,8 +217,8 @@ export default function ComparisonPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <StatCard
               title={LABELS.comparison.revenueDifference}
-              value={`${summary.revenueDifference >= 0 ? "+" : ""}₹${summary.revenueDifference}L`}
-              subtitle={`DP: ₹${dp.totalRevenue}L vs. Greedy: ₹${greedy.totalRevenue}L`}
+              value={`${summary.revenueDifference >= 0 ? "+" : ""}₹${summary.revenueDifference}`}
+              subtitle={`DP: ₹${dp.totalRevenue} vs. Greedy: ₹${greedy.totalRevenue}`}
               icon={IndianRupee}
               accent={summary.revenueDifference > 0 ? "blue" : "slate"}
               highlight={summary.revenueDifference > 0}
@@ -235,8 +235,8 @@ export default function ComparisonPage() {
               value={winnerLabel}
               subtitle={
                 summary.optimalAlgorithm === "dp"
-                  ? "DP found strictly higher revenue"
-                  : "Both algorithms achieved equal revenue"
+                  ? "DP found a strictly higher delivery fee"
+                  : "Both algorithms achieved equal delivery fee"
               }
               icon={Award}
               accent={summary.optimalAlgorithm === "dp" ? "red" : "slate"}
@@ -264,10 +264,10 @@ export default function ComparisonPage() {
                   />
                   <YAxis
                     tick={{ fill: "#475569", fontSize: 12 }}
-                    unit="L"
+                    tickFormatter={(value) => `₹${value}`}
                   />
                   <Tooltip
-                    formatter={(value) => [`₹${value}L`, LABELS.fields.revenue]}
+                    formatter={(value) => [`₹${value}`, LABELS.fields.revenue]}
                     contentStyle={{
                       borderRadius: "0.75rem",
                       borderColor: "#E2E8F0",
@@ -320,7 +320,7 @@ export default function ComparisonPage() {
                     {LABELS.fields.revenue}
                   </p>
                   <p className="text-xl font-bold text-red-600 tabular-nums">
-                    ₹{greedy.totalRevenue}L
+                    ₹{greedy.totalRevenue}
                   </p>
                 </div>
               </div>
@@ -361,7 +361,7 @@ export default function ComparisonPage() {
                     {LABELS.fields.revenue}
                   </p>
                   <p className="text-xl font-bold text-blue-600 tabular-nums">
-                    ₹{dp.totalRevenue}L
+                    ₹{dp.totalRevenue}
                   </p>
                 </div>
               </div>

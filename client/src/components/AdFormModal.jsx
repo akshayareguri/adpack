@@ -15,7 +15,7 @@ export default function AdFormModal({
     id: "",
     name: "",
     slot: "",
-    category: "Broadcast",
+    category: "Standard",
     cost: "",
     revenue: "",
   });
@@ -28,7 +28,7 @@ export default function AdFormModal({
         id: editingAd.id ?? "",
         name: editingAd.name ?? "",
         slot: editingAd.slot ?? "",
-        category: editingAd.category ?? "Broadcast",
+        category: editingAd.category ?? "Standard",
         cost: String(editingAd.cost ?? ""),
         revenue: String(editingAd.revenue ?? ""),
       });
@@ -37,7 +37,7 @@ export default function AdFormModal({
         id: generateNextAdId(existingAds),
         name: "",
         slot: "",
-        category: "Broadcast",
+        category: "Standard",
         cost: "",
         revenue: "",
       });
@@ -114,7 +114,7 @@ export default function AdFormModal({
                 type="text"
                 value={formValues.id}
                 onChange={handleChange("id")}
-                placeholder="ipl-11"
+                placeholder="parcel-11"
                 className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
               {errors.id && (
@@ -131,10 +131,12 @@ export default function AdFormModal({
                 onChange={handleChange("category")}
                 className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               >
-                <option value="Broadcast">Broadcast</option>
-                <option value="Break">Break</option>
-                <option value="In-Match">In-Match</option>
-                <option value="Digital">Digital</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Grocery">Grocery</option>
+                <option value="Medical">Medical</option>
+                <option value="Hardware">Hardware</option>
+                <option value="Retail">Retail</option>
+                <option value="Standard">Standard</option>
                 <option value="Custom">Custom</option>
               </select>
             </div>
@@ -148,7 +150,7 @@ export default function AdFormModal({
               type="text"
               value={formValues.name}
               onChange={handleChange("name")}
-              placeholder="e.g., Super Over Sponsor Spot"
+              placeholder="e.g., Fragile Glassware Box"
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             />
             {errors.name && (
@@ -164,7 +166,7 @@ export default function AdFormModal({
               type="text"
               value={formValues.slot}
               onChange={handleChange("slot")}
-              placeholder="e.g., Powerplay (Overs 1-6)"
+              placeholder="e.g., Morning Van Run"
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             />
           </div>

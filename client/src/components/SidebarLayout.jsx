@@ -4,10 +4,10 @@ import {
   BarChart3,
   Gauge,
   LayoutDashboard,
-  ListVideo,
+  Package,
   Menu,
   SlidersHorizontal,
-  Tv,
+  Truck,
   X,
 } from "lucide-react";
 import { LABELS } from "../labels.js";
@@ -15,7 +15,7 @@ import { useAdPlanner } from "../context/AdPlannerContext.jsx";
 
 const NAV_ITEMS = [
   { id: "dashboard", label: LABELS.nav.dashboard, icon: LayoutDashboard },
-  { id: "ads", label: LABELS.nav.ads, icon: ListVideo },
+  { id: "ads", label: LABELS.nav.ads, icon: Package },
   { id: "optimizer", label: LABELS.nav.optimizer, icon: SlidersHorizontal },
   { id: "comparison", label: LABELS.nav.comparison, icon: BarChart3 },
   { id: "benchmarks", label: LABELS.nav.benchmarks, icon: Gauge },
@@ -36,7 +36,7 @@ export default function SidebarLayout({ activePage, onNavigate, children }) {
       <div className="flex items-center justify-between border-b border-slate-800/80 px-5 py-5">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-red-600 shadow-md shadow-blue-950/50">
-            <Tv className="h-5 w-5 text-white" />
+            <Truck className="h-5 w-5 text-white" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -44,7 +44,7 @@ export default function SidebarLayout({ activePage, onNavigate, children }) {
                 {LABELS.app.name}
               </span>
               <span className="rounded bg-red-600/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-red-300 ring-1 ring-red-500/30">
-                IPL
+                VAN
               </span>
             </div>
             <p className="text-xs text-slate-400">{LABELS.app.subtitle}</p>
@@ -118,7 +118,7 @@ export default function SidebarLayout({ activePage, onNavigate, children }) {
             <div>
               <p className="text-slate-400">{LABELS.fields.airtimeAvailable}</p>
               <p className="font-semibold text-white tabular-nums">
-                {budget} sec
+                {budget} kg
               </p>
             </div>
           </div>

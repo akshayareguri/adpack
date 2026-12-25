@@ -6,7 +6,7 @@ export default function SelectedAdsTable({
   totalCost = 0,
   totalRevenue = 0,
   emptyTitle = `No ${LABELS.entities.plural} selected`,
-  emptyDescription = `Increase ${LABELS.fields.budget.toLowerCase()} or add shorter ${LABELS.entities.plural} to fit within the break.`,
+  emptyDescription = `Increase ${LABELS.fields.budget.toLowerCase()} or add lighter ${LABELS.entities.plural} to fit within the van weight limit.`,
 }) {
   if (!selectedCampaigns.length) {
     return <EmptyState title={emptyTitle} description={emptyDescription} />;
@@ -34,11 +34,11 @@ export default function SelectedAdsTable({
                   className="hover:bg-slate-50/80"
                 >
                   <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-500">
-                    {ad.id ?? `ad-${index + 1}`}
+                    {ad.id ?? `parcel-${index + 1}`}
                   </td>
                   <td className="px-4 py-3">
                     <div className="font-medium text-slate-900">
-                      {ad.name ?? `Ad ${index + 1}`}
+                      {ad.name ?? `Parcel ${index + 1}`}
                     </div>
                     {ad.slot && (
                       <div className="text-xs text-slate-500">{ad.slot}</div>
@@ -48,7 +48,7 @@ export default function SelectedAdsTable({
                     {ad.cost}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900 tabular-nums">
-                    ₹{ad.revenue}L
+                    ₹{ad.revenue}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-slate-600 tabular-nums">
                     {rate}
@@ -62,9 +62,9 @@ export default function SelectedAdsTable({
               <td colSpan={2} className="px-4 py-3">
                 Total ({selectedCampaigns.length} {LABELS.entities.plural})
               </td>
-              <td className="px-4 py-3 tabular-nums">{totalCost} sec</td>
+              <td className="px-4 py-3 tabular-nums">{totalCost} kg</td>
               <td className="px-4 py-3 text-slate-900 tabular-nums">
-                ₹{totalRevenue}L
+                ₹{totalRevenue}
               </td>
               <td className="px-4 py-3 text-slate-500">—</td>
             </tr>

@@ -5,9 +5,9 @@ export const MAX_DP_CELLS = 5000000;
 export const MAX_ADS = 1000;
 
 /**
- * Parses and validates break length (budget) against backend constraints:
+ * Parses and validates van weight limit (budget) against backend constraints:
  * - Whole number from 0 to 100,000
- * - ads * (break length + 1) < 5,000,000
+ * - parcels * (weight limit + 1) < 5,000,000
  */
 export function validateBreakLength(rawValue, adCount = 0) {
   const trimmed = String(rawValue ?? "").trim();
@@ -41,7 +41,7 @@ export function validateBreakLength(rawValue, adCount = 0) {
 }
 
 /**
- * Validates an ad form payload before adding or updating an ad in React state.
+ * Validates a parcel form payload before adding or updating a parcel in React state.
  */
 export function validateAdForm(
   formValues,
@@ -63,7 +63,7 @@ export function validateAdForm(
       (ad) => ad.id === id && ad.id !== editingAdId
     );
     if (duplicate) {
-      errors.id = `An ${LABELS.entities.singular} with ID "${id}" already exists.`;
+      errors.id = `A ${LABELS.entities.singular} with ID "${id}" already exists.`;
     }
   }
 
@@ -104,7 +104,7 @@ export function validateAdForm(
       ? {
           id,
           name,
-          slot: slot || "Custom Slot",
+          slot: slot || "Standard Route",
           category: category || "Custom",
           cost,
           revenue,
@@ -114,13 +114,13 @@ export function validateAdForm(
 }
 
 /**
- * Generates a unique ad ID such as "ipl-11" based on existing ads.
+ * Generates a unique parcel ID such as "parcel-11" based on existing parcels.
  */
 export function generateNextAdId(existingAds = []) {
   const usedIds = new Set(existingAds.map((ad) => ad.id));
   let index = existingAds.length + 1;
-  while (usedIds.has(`ipl-${String(index).padStart(2, "0")}`)) {
+  while (usedIds.has(`parcel-${String(index).padStart(2, "0")}`)) {
     index += 1;
   }
-  return `ipl-${String(index).padStart(2, "0")}`;
+  return `parcel-${String(index).padStart(2, "0")}`;
 }

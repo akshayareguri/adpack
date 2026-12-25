@@ -1,10 +1,10 @@
-# AdPack Benchmark Results: Greedy vs. 0/1 Knapsack DP
+# ParcelPack Benchmark Results: Greedy vs. 0/1 Knapsack DP
 
 Generated automatically by [`server/benchmark/benchmark.js`](../server/benchmark/benchmark.js) using real `performance.now()` measurements.
 
 ## Run Configuration
 
-- **Executed At:** 2026-12-12T02:52:19.796Z
+- **Executed At:** 2026-12-25T04:25:25.964Z
 - **Node.js Version:** v24.20.0
 - **Platform:** win32 (x64)
 - **PRNG Seed:** `20261211` (Mulberry32, reproducible)
@@ -14,49 +14,49 @@ Generated automatically by [`server/benchmark/benchmark.js`](../server/benchmark
 
 ## Benchmark Methodology
 
-1. **Reproducible Synthetic Data:** A deterministic Mulberry32 PRNG generates campaigns with integer costs (`20–140`), efficiency-scaled revenues (`1.25x–2.20x + 0–24`), and constrained budgets set to `55%` of total campaign cost.
-2. **Greedy-Trap & Divergent Datasets:** Includes a hand-crafted 6-campaign trap (`budget = 100`) plus deterministic seed searches (`findDivergentDataset`) for `n = 10, 20, 30` alongside identical inputs for both algorithms.
+1. **Reproducible Synthetic Data:** A deterministic Mulberry32 PRNG generates parcels with integer weights (`20–140` kg), fee-scaled values (`1.25x–2.20x + 0–24` ₹), and constrained van weight limits set to `55%` of total parcel weight.
+2. **Greedy-Trap & Divergent Datasets:** Includes a hand-crafted 6-parcel trap (`weight limit = 100` kg) plus deterministic seed searches (`findDivergentDataset`) for `n = 10, 20, 30` alongside identical inputs for both algorithms.
 3. **Timing Protocol:** Each algorithm runs `25` warmup iterations (for V8 JIT stabilization) followed by `200` timed repetitions measured via Node.js `performance.now()`, reporting `totalElapsedMs / 200`.
 4. **Small-Dataset Verification:** Datasets with `n <= 15` are verified once against `bruteForce()` to confirm `DP === BruteForce` and `totalCost <= budget`. Exponential `O(2^n)` Brute Force is skipped on larger datasets.
-5. **500-Trial Loss Rate & Budget-Scaling Sweeps:** Evaluates `500` random seeds (`1..500`) for `n = 10, 20, 30` to measure overall Greedy loss frequency, and fixes `n = 30` across budgets `100, 500, 1000, 2000, 5000, 10000, 20000` to isolate `O(n * B)` scaling.
+5. **500-Trial Loss Rate & Weight-Limit Scaling Sweeps:** Evaluates `500` random seeds (`1..500`) for `n = 10, 20, 30` to measure overall Greedy loss frequency, and fixes `n = 30` across weight limits `100, 500, 1000, 2000, 5000, 10000, 20000` kg to isolate `O(n * B)` scaling.
 6. **Deterministic DP Memory Reporting:** Reports exact `(n + 1) x (B + 1)` DP table dimensions and estimated numeric slot footprint (`cells * 8` bytes) instead of GC-sensitive `heapUsed` deltas.
 
 ## Summary Comparison Table
 
-| Dataset | Campaigns | Budget | Greedy Revenue | DP Revenue | Revenue Diff | Improvement | Greedy Avg (ms) | DP Avg (ms) | DP Table Memory (Cells / Est. KB) | Brute Force Check |
+| Dataset | Parcels | Weight Limit (kg) | Greedy Fee (₹) | DP Fee (₹) | Fee Diff (₹) | Improvement | Greedy Avg (ms) | DP Avg (ms) | DP Table Memory (Cells / Est. KB) | Brute Force Check |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| Greedy-Trap IPL Dataset (Deliberate) | 6 | 100 | 158 | 190 | +32 | 20.25% | 0.0106 | 0.0300 | 707 cells (~5.52 KB) | Verified (DP == BF = 190) |
-| Synthetic 10 Campaigns | 10 | 492 | 1015 | 1061 | +46 | 4.53% | 0.0033 | 0.0356 | 5,423 cells (~42.37 KB) | Verified (DP == BF = 1061) |
-| Synthetic 20 Campaigns | 20 | 876 | 1837 | 1872 | +35 | 1.91% | 0.0023 | 0.1340 | 18,417 cells (~143.88 KB) | Skipped (n=20 > 15; avoids O(2^n)) |
-| Synthetic 30 Campaigns | 30 | 1237 | 2685 | 2720 | +35 | 1.30% | 0.0043 | 0.2540 | 38,378 cells (~299.83 KB) | Skipped (n=30 > 15; avoids O(2^n)) |
+| Greedy-Trap Parcel Dataset (Deliberate) | 6 | 100 | 158 | 190 | +32 | 20.25% | 0.0153 | 0.0514 | 707 cells (~5.52 KB) | Verified (DP == BF = 190) |
+| Synthetic 10 Parcels | 10 | 492 | 1015 | 1061 | +46 | 4.53% | 0.0060 | 0.0467 | 5,423 cells (~42.37 KB) | Verified (DP == BF = 1061) |
+| Synthetic 20 Parcels | 20 | 876 | 1837 | 1872 | +35 | 1.91% | 0.0025 | 0.0939 | 18,417 cells (~143.88 KB) | Skipped (n=20 > 15; avoids O(2^n)) |
+| Synthetic 30 Parcels | 30 | 1237 | 2685 | 2720 | +35 | 1.30% | 0.0029 | 0.2039 | 38,378 cells (~299.83 KB) | Skipped (n=30 > 15; avoids O(2^n)) |
 
 ## Dataset Details
 
-### Greedy-Trap IPL Dataset (Deliberate)
-- **Notes:** Hand-crafted 6-campaign dataset where Greedy's highest-ratio pick blocks the optimal 100-unit pair.
-- **Greedy Selection:** 2 campaigns, cost `85/100`, revenue `158`
-- **DP Selection:** 2 campaigns, cost `100/100`, revenue `190`
+### Greedy-Trap Parcel Dataset (Deliberate)
+- **Notes:** Hand-crafted 6-parcel dataset where Greedy's highest-ratio pick blocks the optimal 100 kg pair.
+- **Greedy Selection:** 2 parcels, weight `85/100` kg, delivery fee `₹158`
+- **DP Selection:** 2 parcels, weight `100/100` kg, delivery fee `₹190`
 - **DP Table Dimensions:** `7 x 101` = `707` cells (~5.52 KB numeric array footprint)
 - **Correctness Check:** Verified (DP == BF = 190)
 
-### Synthetic 10 Campaigns
-- **Notes:** Seeded random dataset (10 campaigns, budget set to 55% of total cost). Seed 101001, the first seed where DP beats Greedy (found after 1 attempts).
-- **Greedy Selection:** 5 campaigns, cost `463/492`, revenue `1015`
-- **DP Selection:** 5 campaigns, cost `492/492`, revenue `1061`
+### Synthetic 10 Parcels
+- **Notes:** Seeded random dataset (10 parcels, van weight limit set to 55% of total weight). Seed 101001, the first seed where DP beats Greedy (found after 1 attempts).
+- **Greedy Selection:** 5 parcels, weight `463/492` kg, delivery fee `₹1015`
+- **DP Selection:** 5 parcels, weight `492/492` kg, delivery fee `₹1061`
 - **DP Table Dimensions:** `11 x 493` = `5,423` cells (~42.37 KB numeric array footprint)
 - **Correctness Check:** Verified (DP == BF = 1061)
 
-### Synthetic 20 Campaigns
-- **Notes:** Seeded random dataset (20 campaigns, budget set to 55% of total cost). Seed 201001, the first seed where DP beats Greedy (found after 1 attempts).
-- **Greedy Selection:** 13 campaigns, cost `851/876`, revenue `1837`
-- **DP Selection:** 12 campaigns, cost `873/876`, revenue `1872`
+### Synthetic 20 Parcels
+- **Notes:** Seeded random dataset (20 parcels, van weight limit set to 55% of total weight). Seed 201001, the first seed where DP beats Greedy (found after 1 attempts).
+- **Greedy Selection:** 13 parcels, weight `851/876` kg, delivery fee `₹1837`
+- **DP Selection:** 12 parcels, weight `873/876` kg, delivery fee `₹1872`
 - **DP Table Dimensions:** `21 x 877` = `18,417` cells (~143.88 KB numeric array footprint)
 - **Correctness Check:** Skipped (n=20 > 15; avoids O(2^n))
 
-### Synthetic 30 Campaigns
-- **Notes:** Seeded random dataset (30 campaigns, budget set to 55% of total cost). Seed 301001, the first seed where DP beats Greedy (found after 1 attempts).
-- **Greedy Selection:** 19 campaigns, cost `1218/1237`, revenue `2685`
-- **DP Selection:** 18 campaigns, cost `1237/1237`, revenue `2720`
+### Synthetic 30 Parcels
+- **Notes:** Seeded random dataset (30 parcels, van weight limit set to 55% of total weight). Seed 301001, the first seed where DP beats Greedy (found after 1 attempts).
+- **Greedy Selection:** 19 parcels, weight `1218/1237` kg, delivery fee `₹2685`
+- **DP Selection:** 18 parcels, weight `1237/1237` kg, delivery fee `₹2720`
 - **DP Table Dimensions:** `31 x 1238` = `38,378` cells (~299.83 KB numeric array footprint)
 - **Correctness Check:** Skipped (n=30 > 15; avoids O(2^n))
 
@@ -64,40 +64,40 @@ Generated automatically by [`server/benchmark/benchmark.js`](../server/benchmark
 
 Each row uses 500 random datasets (seeds 1 to 500). Use these averages, not the single cases above, when quoting an overall improvement.
 
-| Campaigns | Greedy loses | Avg DP gain (all datasets) | Max DP gain |
+| Parcels | Greedy loses | Avg DP gain (all datasets) | Max DP gain |
 | :---: | :---: | :---: | :---: |
 | 10 | 69.60% | 2.90% | 21.07% |
 | 20 | 76.00% | 1.26% | 7.00% |
 | 30 | 80.60% | 0.85% | 4.97% |
 
-## DP Runtime as the Budget Grows (campaigns fixed)
+## DP Runtime as the Van Weight Limit Grows (parcels fixed)
 
-Same 30 campaigns every row. Only the budget changes, so the change in DP time is caused by the budget alone.
+Same 30 parcels every row. Only the van weight limit changes, so the change in DP time is caused by the weight limit alone.
 
-| Budget | DP Table Cells | Greedy Avg (ms) | DP Avg (ms) |
+| Weight Limit (kg) | DP Table Cells | Greedy Avg (ms) | DP Avg (ms) |
 | :---: | :---: | :---: | :---: |
-| 100 | 3,131 | 0.0076 | 0.0233 |
-| 500 | 15,531 | 0.0046 | 0.1021 |
-| 1000 | 31,031 | 0.0048 | 0.2076 |
-| 2000 | 62,031 | 0.0055 | 0.7569 |
-| 5000 | 155,031 | 0.0096 | 1.0414 |
-| 10000 | 310,031 | 0.0039 | 2.4022 |
-| 20000 | 620,031 | 0.0112 | 6.3009 |
+| 100 | 3,131 | 0.0026 | 0.0185 |
+| 500 | 15,531 | 0.0023 | 0.0757 |
+| 1000 | 31,031 | 0.0031 | 0.1587 |
+| 2000 | 62,031 | 0.0041 | 0.3281 |
+| 5000 | 155,031 | 0.0030 | 0.7866 |
+| 10000 | 310,031 | 0.0024 | 1.5841 |
+| 20000 | 620,031 | 0.0077 | 5.0495 |
 
-DP time rises roughly in step with the budget (O(n * B)), while Greedy stays flat because it only depends on n.
+DP time rises roughly in step with the van weight limit (O(n * B)), while Greedy stays flat because it only depends on n.
 
 ## Key Trade-Offs Observed
 
 ### 1. Solution Quality (Exactness vs. Heuristic)
-- **0/1 Knapsack DP** guarantees the mathematically optimal revenue on every integer-budget dataset (verified against Brute Force on small datasets).
-- On **Greedy-Trap IPL Dataset (Deliberate)**, Greedy achieved `158` while DP achieved `190` (+32, a **20.25%** gain) because Greedy's highest-ratio pick left budget that could not accommodate better paired combinations.
+- **0/1 Knapsack DP** guarantees the mathematically optimal delivery fee on every integer weight-limit dataset (verified against Brute Force on small datasets).
+- On **Greedy-Trap Parcel Dataset (Deliberate)**, Greedy achieved `₹158` while DP achieved `₹190` (+₹32, a **20.25%** gain) because Greedy's highest-ratio pick left van capacity that could not accommodate better paired combinations.
 
 ### 2. Execution Time (Measured Runtime)
-- **Greedy** stayed very fast across all sizes: `0.0033 ms` at 10 campaigns and `0.0043 ms` at 30 campaigns.
-- **DP** took `0.0356 ms` at 10 campaigns (budget `492`) and `0.2540 ms` at 30 campaigns (budget `1237`). DP is an **exact** algorithm, not a faster one—it trades extra CPU work and memory to inspect every `(campaign, budget)` subproblem.
+- **Greedy** stayed very fast across all sizes: `0.0060 ms` at 10 parcels and `0.0029 ms` at 30 parcels.
+- **DP** took `0.0467 ms` at 10 parcels (weight limit `492` kg) and `0.2039 ms` at 30 parcels (weight limit `1237` kg). DP is an **exact** algorithm, not a faster one—it trades extra CPU work and memory to inspect every `(parcel, weight limit)` subproblem.
 
 ### 3. Time & Space Complexity
-- **Greedy:** `O(n log n)` time, `O(n)` space — runtime depends only on the number of campaigns `n`, completely independent of budget size `B`.
+- **Greedy:** `O(n log n)` time, `O(n)` space — runtime depends only on the number of parcels `n`, completely independent of van weight limit `B`.
 - **0/1 Knapsack DP:** `O(n * B)` time and `O(n * B)` space — as both `n` and `B` grow, both runtime and DP table memory scale proportionally (pseudo-polynomial complexity).
 - **Brute Force:** `O(2^n)` time, `O(n)` space — practical only for small correctness checks (`n <= 15` in this benchmark).
 
